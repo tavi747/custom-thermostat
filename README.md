@@ -1,2 +1,104 @@
-# custom-thermostat
-Custom virtual thermostat to control real relay with various inputs.
+# Custom Thermostat
+
+A Home Assistant custom integration that creates a virtual thermostat for each room. The thermostat switches a real heating relay based on a master switch, the physical thermostat, a window sensor and the room temperature.
+
+Each room is set up from the UI and becomes its own **device**, so you can put it in an area and show it with the standard thermostat card.
+
+## How it controls the relay
+
+The relay is turned **on** only when all of these are true:
+
+- the room temperature sensor has a numeric value
+- the master heating switch (`input_boolean`) is on
+- the thermostat is in **Heat** mode
+- the physical thermostat's binary sensor is on (it is calling for heat)
+- the window is closed, or was opened less than the grace time ago (default 60 s)
+- there is heat demand
+
+**When the master switch is not on**, the relay is switched off at once, and switched off again if anything turns it on, so it never stays on while the master is off. All settings can still be changed meanwhile.
+
+**Heat demand** uses hysteresis around the target temperature:
+
+- it turns on when the temperature is at or below `target - deviation`
+- it turns off when the temperature is at or above `target + deviation`
+- in between, it keeps its last value
+
+The last value is saved and restored when Home Assistant restarts.
+
+The relay is switched only when its current state is `on` or `off` and differs from the desired state. A relay that is unavailable is left alone.
+
+The thermostat re-evaluates whenever one of its inputs changes, when the window grace time ends, and every minute as a safety net.
+
+## Installation
+
+### HACS
+
+HACS can install this repository only while it is public. Add it as a custom repository of type **Integration**, then install **Custom Thermostat**.
+
+### Manual
+
+Copy `custom_components/custom_thermostat` into your Home Assistant `config/custom_components/` folder, then restart Home Assistant.
+
+Requires Home Assistant 2026.11 or newer.
+
+## Setup
+
+Go to **Settings → Devices & services → Add integration → Custom Thermostat**. Add one entry per room.
+
+| Field | Description |
+|---|---|
+| Room name | Name of the device and the thermostat. `Kitchen` gives `climate.kitchen`. |
+| Area | The area the device is placed in when it is created (optional). |
+| Master heating switch | An `input_boolean` that enables heating for the whole house. |
+| Physical thermostat request | A `binary_sensor` that is on when the wall thermostat calls for heat. |
+| Window sensor | A `binary_sensor` that is on when the window is open. |
+| Room temperature sensor | A temperature `sensor`. |
+| Heating relay | The `switch` or `light` that drives the heating. |
+| Allowed deviation | Distance from the target to each threshold. Default 0.3 °C. |
+| Window grace time | How long heating may continue after the window opens. Default 60 s. |
+| Power, Current, Voltage sensors (optional) | Measurements of the heating circuit. Each one appears as a sensor on the thermostat's device. |
+| Energy this month, Energy today (optional) | Energy sensors that reset monthly and daily. Each one appears as a sensor on the thermostat's device. |
+
+To change any of these later (except the name and area), open the entry and select **Configure**, or use the **Thermostats** page in the sidebar.
+
+The thermostat starts in **Off** mode with a target of 22 °C. After that, it remembers its mode and target temperature across restarts.
+
+## Entities
+
+Each room's device has these entities:
+
+| Entity | Purpose |
+|---|---|
+| `climate.<room>` | Heat/Off mode, target temperature (5–35 °C, 0.1 steps), current temperature, and the current action (heating, idle or off). |
+| Heat demand (binary sensor) | The hysteresis memory: on while the room needs heat. |
+| Master switch, Thermostat request, Window, Heating relay (binary sensors) | Show the state of each input entity on the device page. The `source_entity` attribute names the entity each one shows. |
+| Deviation, Window grace time (configuration numbers) | The hysteresis parameters. Changes apply immediately, without reloading the thermostat. |
+| Power, Current, Voltage, Energy this month, Energy today (sensors) | Show the optional measurement inputs, with the source's unit. They exist only for the inputs that are set. The energy sensors have no state class, so they don't appear a second time in the Energy dashboard: use the original sensors there. |
+
+## Thermostats page
+
+The **Thermostats** page in the sidebar is visible to administrators. It lists every thermostat with its current state. For each one, you can:
+
+- see the room temperature, change the target temperature, and switch between Heat and Off
+- see the live state of each input entity, and change which entity is used
+- change the deviation and window grace time, with a preview of the resulting thresholds
+- rename it, move it to another area, or delete it
+
+You can also create new thermostats there.
+
+Changing an input entity reloads that thermostat. The heat demand and the target temperature are kept.
+
+## Migrating from the blueprint
+
+The integration does the same job as the *Underfloor heating thermostat with window and hysteresis* blueprint. In the blueprint's terms:
+
+- The **room heating switch** becomes the thermostat's Heat/Off mode.
+- The **target temperature helper** becomes the thermostat's target temperature.
+- The **hysteresis memory** helper is now kept inside the integration.
+
+To migrate a room:
+
+1. Disable the room's blueprint automation, so the two don't fight over the relay.
+2. Add the room in this integration.
+3. Set the thermostat's mode and target temperature.
+4. When it works as expected, delete the automation and the room's helpers.

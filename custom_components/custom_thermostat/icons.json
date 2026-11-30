@@ -1,0 +1,26 @@
+{
+  "entity": {
+    "binary_sensor": {
+      "master": {
+        "default": "mdi:power",
+        "state": { "off": "mdi:power-off" }
+      },
+      "thermostat_request": {
+        "default": "mdi:fire",
+        "state": { "off": "mdi:fire-off" }
+      },
+      "heat_demand": {
+        "default": "mdi:thermometer-chevron-up",
+        "state": { "off": "mdi:thermometer-check" }
+      }
+    },
+    "sensor": {
+      "energy_month": { "default": "mdi:calendar-month" },
+      "energy_today": { "default": "mdi:calendar-today" }
+    },
+    "number": {
+      "deviation": { "default": "mdi:plus-minus-variant" },
+      "window_grace": { "default": "mdi:window-open-variant" }
+    }
+  }
+}

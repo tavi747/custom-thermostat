@@ -1,0 +1,300 @@
+"""HTTP REST API for the Thermostats sidebar panel (admin only)."""
+
+from __future__ import annotations
+
+from http import HTTPStatus
+import json
+from typing import Any
+
+from aiohttp import web
+import voluptuous as vol
+
+from homeassistant.components.http import HomeAssistantView
+from homeassistant.config_entries import SOURCE_USER, ConfigEntry, ConfigEntryState
+from homeassistant.const import CONF_NAME
+from homeassistant.core import HomeAssistant
+from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.helpers import (
+    area_registry as ar,
+    device_registry as dr,
+    entity_registry as er,
+)
+
+from .config_flow import OPTIONAL_SENSOR_CLASSES, settings_schema
+from .const import (
+    CONF_AREA,
+    CONF_HEATER,
+    CONF_MASTER,
+    CONF_SENSOR,
+    CONF_THERMOSTAT_REQUEST,
+    CONF_WINDOW,
+    DOMAIN,
+    OPTIONAL_SENSOR_KEYS,
+)
+
+# Which entities may be chosen for each input: (domains, required device class).
+INPUT_FILTERS: dict[str, tuple[tuple[str, ...], str | None]] = {
+    CONF_MASTER: (("input_boolean",), None),
+    CONF_THERMOSTAT_REQUEST: (("binary_sensor",), None),
+    CONF_WINDOW: (("binary_sensor",), None),
+    CONF_SENSOR: (("sensor",), "temperature"),
+    CONF_HEATER: (("switch", "light"), None),
+    **{
+        key: (("sensor",), device_class.value)
+        for key, device_class in OPTIONAL_SENSOR_CLASSES.items()
+    },
+}
+
+
+def async_register_api(hass: HomeAssistant) -> None:
+    """Register the REST views used by the sidebar panel."""
+    hass.http.register_view(ThermostatStateView(hass))
+    hass.http.register_view(ThermostatsView(hass))
+    hass.http.register_view(ThermostatDetailView(hass))
+
+
+class _BadRequest(Exception):
+    """Raised when a request is invalid; the message is shown to the user."""
+
+
+class _ThermostatView(HomeAssistantView):
+    """Base view: admin-only, with JSON helpers."""
+
+    requires_auth = True
+
+    def __init__(self, hass: HomeAssistant) -> None:
+        self.hass = hass
+
+    def _admin_error(self, request: web.Request) -> web.Response | None:
+        """Return a 403 response if the requesting user is not an admin."""
+        user = request.get("hass_user")
+        if user is None or not user.is_admin:
+            return self.json_message("Admin access required", HTTPStatus.FORBIDDEN)
+        return None
+
+    @staticmethod
+    async def _read_body(request: web.Request) -> dict[str, Any]:
+        """Parse the request body as a JSON object."""
+        try:
+            body = await request.json()
+        except (ValueError, json.JSONDecodeError) as err:
+            raise _BadRequest("Invalid JSON body") from err
+        if not isinstance(body, dict):
+            raise _BadRequest("JSON body must be an object")
+        return body
+
+    def _entry(self, entry_id: str) -> ConfigEntry:
+        entry = self.hass.config_entries.async_get_entry(entry_id)
+        if entry is None or entry.domain != DOMAIN:
+            raise _BadRequest("Thermostat not found")
+        return entry
+
+    def _validate_name(self, value: Any) -> str:
+        if not isinstance(value, str) or not value.strip():
+            raise _BadRequest("A name is required")
+        return value.strip()
+
+    def _validate_area(self, value: Any) -> str | None:
+        if value in (None, ""):
+            return None
+        if not isinstance(value, str) or ar.async_get(self.hass).async_get_area(value) is None:
+            raise _BadRequest("Unknown area")
+        return value
+
+    def _validate_options(
+        self, raw: dict[str, Any], exclude_entry_id: str | None = None
+    ) -> dict[str, Any]:
+        """Validate a full set of options, as the config flow would.
+
+        An optional sensor given as "" or null is removed.
+        """
+        raw = {
+            key: value
+            for key, value in raw.items()
+            if not (key in OPTIONAL_SENSOR_KEYS and value in ("", None))
+        }
+        try:
+            options = settings_schema()(raw)
+        except vol.Invalid as err:
+            raise _BadRequest(f"Invalid settings: {err}") from err
+
+        for key, (domains, device_class) in INPUT_FILTERS.items():
+            if key not in options:
+                continue  # an optional sensor that is not set
+            entity_id: str = options[key]
+            if entity_id.split(".", 1)[0] not in domains:
+                raise _BadRequest(f"{entity_id} must be a {' or '.join(domains)} entity")
+            state = self.hass.states.get(entity_id)
+            if state is None:
+                raise _BadRequest(f"{entity_id} does not exist")
+            if device_class and state.attributes.get("device_class") != device_class:
+                raise _BadRequest(f"{entity_id} is not a {device_class} sensor")
+
+        # One thermostat per relay: two controllers on one relay would fight.
+        for other in self.hass.config_entries.async_entries(DOMAIN):
+            if (
+                other.entry_id != exclude_entry_id
+                and other.options.get(CONF_HEATER) == options[CONF_HEATER]
+            ):
+                raise _BadRequest(
+                    f"{options[CONF_HEATER]} is already controlled by {other.title}"
+                )
+        return options
+
+    def _bad(self, err: _BadRequest) -> web.Response:
+        return self.json_message(str(err), HTTPStatus.BAD_REQUEST)
+
+
+class ThermostatStateView(_ThermostatView):
+    """Return all thermostats, the entities each input may use, and the areas."""
+
+    url = "/api/custom_thermostat/state"
+    name = "api:custom_thermostat:state"
+
+    async def get(self, request: web.Request) -> web.Response:
+        if (err := self._admin_error(request)) is not None:
+            return err
+        ent_reg = er.async_get(self.hass)
+        dev_reg = dr.async_get(self.hass)
+
+        thermostats: list[dict[str, Any]] = []
+        for entry in self.hass.config_entries.async_entries(DOMAIN):
+            device = dev_reg.async_get_device(identifiers={(DOMAIN, entry.entry_id)})
+            entities: dict[str, str] = {}
+            for reg in er.async_entries_for_config_entry(ent_reg, entry.entry_id):
+                key = reg.unique_id.removeprefix(f"{entry.entry_id}_")
+                entities["climate" if reg.domain == "climate" else key] = reg.entity_id
+            thermostats.append(
+                {
+                    "entry_id": entry.entry_id,
+                    "title": entry.title,
+                    "loaded": entry.state is ConfigEntryState.LOADED,
+                    "device_id": device.id if device else None,
+                    "area_id": device.area_id if device else None,
+                    "entities": entities,
+                    "options": dict(entry.options),
+                }
+            )
+        thermostats.sort(key=lambda t: t["title"].lower())
+
+        candidates: dict[str, list[dict[str, str]]] = {key: [] for key in INPUT_FILTERS}
+        for state in self.hass.states.async_all():
+            reg = ent_reg.async_get(state.entity_id)
+            if reg is not None and reg.platform == DOMAIN:
+                continue  # never offer this integration's own mirror entities
+            for key, (domains, device_class) in INPUT_FILTERS.items():
+                if state.domain not in domains:
+                    continue
+                if device_class and state.attributes.get("device_class") != device_class:
+                    continue
+                candidates[key].append(
+                    {
+                        "entity_id": state.entity_id,
+                        "name": state.attributes.get("friendly_name", state.entity_id),
+                    }
+                )
+        for items in candidates.values():
+            items.sort(key=lambda c: c["entity_id"])
+
+        areas = sorted(
+            (
+                {"area_id": area.id, "name": area.name}
+                for area in ar.async_get(self.hass).async_list_areas()
+            ),
+            key=lambda a: a["name"].lower(),
+        )
+        return self.json(
+            {"thermostats": thermostats, "candidates": candidates, "areas": areas}
+        )
+
+
+class ThermostatsView(_ThermostatView):
+    """Create a thermostat."""
+
+    url = "/api/custom_thermostat/thermostats"
+    name = "api:custom_thermostat:thermostats"
+
+    async def post(self, request: web.Request) -> web.Response:
+        if (err := self._admin_error(request)) is not None:
+            return err
+        try:
+            body = await self._read_body(request)
+            name = self._validate_name(body.get("name"))
+            area_id = self._validate_area(body.get("area_id"))
+            raw = body.get("options")
+            if not isinstance(raw, dict):
+                raise _BadRequest("'options' must be an object")
+            options = self._validate_options(raw)
+        except _BadRequest as bad:
+            return self._bad(bad)
+
+        user_input: dict[str, Any] = {CONF_NAME: name, **options}
+        if area_id:
+            user_input[CONF_AREA] = area_id
+        result = await self.hass.config_entries.flow.async_init(
+            DOMAIN, context={"source": SOURCE_USER}, data=user_input
+        )
+        if result["type"] is not FlowResultType.CREATE_ENTRY:
+            return self.json_message(
+                f"Could not create the thermostat ({result.get('reason', 'unknown')})",
+                HTTPStatus.BAD_REQUEST,
+            )
+        return self.json({"entry_id": result["result"].entry_id})
+
+
+class ThermostatDetailView(_ThermostatView):
+    """Change or delete a thermostat."""
+
+    url = "/api/custom_thermostat/thermostats/{entry_id}"
+    name = "api:custom_thermostat:thermostat_detail"
+
+    async def patch(self, request: web.Request, entry_id: str) -> web.Response:
+        if (err := self._admin_error(request)) is not None:
+            return err
+        try:
+            entry = self._entry(entry_id)
+            body = await self._read_body(request)
+            name = self._validate_name(body["name"]) if "name" in body else None
+            area_change = "area_id" in body
+            area_id = self._validate_area(body.get("area_id")) if area_change else None
+            options = None
+            if "options" in body:
+                raw = body["options"]
+                if not isinstance(raw, dict):
+                    raise _BadRequest("'options' must be an object")
+                options = self._validate_options(
+                    {**entry.options, **raw}, exclude_entry_id=entry.entry_id
+                )
+        except _BadRequest as bad:
+            return self._bad(bad)
+
+        dev_reg = dr.async_get(self.hass)
+        device = dev_reg.async_get_device(identifiers={(DOMAIN, entry.entry_id)})
+        if device is not None and (name is not None or area_change):
+            changes: dict[str, Any] = {}
+            if name is not None:
+                changes["name"] = name
+            if area_change:
+                changes["area_id"] = area_id
+            dev_reg.async_update_device(device.id, **changes)
+
+        # One update, so the entry reloads at most once. The update listener
+        # reloads only when an input entity changed.
+        entry_changes: dict[str, Any] = {}
+        if name is not None and name != entry.title:
+            entry_changes["title"] = name
+        if options is not None and options != dict(entry.options):
+            entry_changes["options"] = options
+        if entry_changes:
+            self.hass.config_entries.async_update_entry(entry, **entry_changes)
+        return self.json({"ok": True})
+
+    async def delete(self, request: web.Request, entry_id: str) -> web.Response:
+        if (err := self._admin_error(request)) is not None:
+            return err
+        try:
+            entry = self._entry(entry_id)
+        except _BadRequest as bad:
+            return self._bad(bad)
+        await self.hass.config_entries.async_remove(entry.entry_id)
+        return self.json({"ok": True})

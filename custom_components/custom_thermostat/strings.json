@@ -1,0 +1,86 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add a room thermostat",
+        "description": "Creates a virtual thermostat device that controls the room's heating relay.",
+        "data": {
+          "name": "Room name",
+          "area": "Area",
+          "master_entity": "Master heating switch",
+          "thermostat_request_entity": "Physical thermostat request",
+          "window_entity": "Window sensor",
+          "temperature_entity": "Room temperature sensor",
+          "heater_entity": "Heating relay",
+          "deviation": "Allowed deviation",
+          "window_grace": "Window grace time",
+          "power_entity": "Power sensor (optional)",
+          "current_entity": "Current sensor (optional)",
+          "voltage_entity": "Voltage sensor (optional)",
+          "energy_month_entity": "Energy this month (optional)",
+          "energy_today_entity": "Energy today (optional)"
+        },
+        "data_description": {
+          "name": "Also used as the device and thermostat name.",
+          "area": "The device is placed in this area when it is created.",
+          "thermostat_request_entity": "On when the physical thermostat calls for heat.",
+          "window_entity": "On when the window is open.",
+          "deviation": "Distance from the target temperature to each threshold.",
+          "window_grace": "Heating may continue this long after the window opens.",
+          "power_entity": "Shown on the thermostat's device page."
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "This heating relay is already controlled by another thermostat."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Thermostat settings",
+        "data": {
+          "master_entity": "Master heating switch",
+          "thermostat_request_entity": "Physical thermostat request",
+          "window_entity": "Window sensor",
+          "temperature_entity": "Room temperature sensor",
+          "heater_entity": "Heating relay",
+          "deviation": "Allowed deviation",
+          "window_grace": "Window grace time",
+          "power_entity": "Power sensor (optional)",
+          "current_entity": "Current sensor (optional)",
+          "voltage_entity": "Voltage sensor (optional)",
+          "energy_month_entity": "Energy this month (optional)",
+          "energy_today_entity": "Energy today (optional)"
+        },
+        "data_description": {
+          "thermostat_request_entity": "On when the physical thermostat calls for heat.",
+          "window_entity": "On when the window is open.",
+          "deviation": "Distance from the target temperature to each threshold.",
+          "window_grace": "Heating may continue this long after the window opens.",
+          "power_entity": "Shown on the thermostat's device page. Clear a field to remove its sensor."
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "master": { "name": "Master switch" },
+      "thermostat_request": { "name": "Thermostat request" },
+      "window": { "name": "Window" },
+      "heater": { "name": "Heating relay" },
+      "heat_demand": { "name": "Heat demand" }
+    },
+    "number": {
+      "deviation": { "name": "Deviation" },
+      "window_grace": { "name": "Window grace time" }
+    },
+    "sensor": {
+      "power": { "name": "Power" },
+      "current": { "name": "Current" },
+      "voltage": { "name": "Voltage" },
+      "energy_month": { "name": "Energy this month" },
+      "energy_today": { "name": "Energy today" }
+    }
+  }
+}
