@@ -7,6 +7,13 @@ from typing import Final
 
 DOMAIN: Final = "magnolia_thermostat"
 
+# The hub entry has no settings. It exists so the integration (and with it the
+# sidebar panel) loads even when there are no thermostats.
+CONF_ENTRY_TYPE: Final = "entry_type"
+ENTRY_TYPE_HUB: Final = "hub"
+HUB_UNIQUE_ID: Final = f"{DOMAIN}_hub"
+HUB_TITLE: Final = "Thermostats panel"
+
 CONF_AREA: Final = "area"
 CONF_MASTER: Final = "master_entity"
 CONF_THERMOSTAT_REQUEST: Final = "thermostat_request_entity"

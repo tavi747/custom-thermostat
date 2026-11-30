@@ -2,14 +2,20 @@
 
 from __future__ import annotations
 
+from homeassistant.config_entries import SOURCE_IMPORT
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import config_validation as cv, device_registry as dr
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.typing import ConfigType
 
-from .const import CONF_AREA, DOMAIN, signal_settings
-from .data import MagnoliaThermostatConfigEntry, ThermostatRuntime, entity_options
+from .const import CONF_AREA, CONF_ENTRY_TYPE, DOMAIN, ENTRY_TYPE_HUB, signal_settings
+from .data import (
+    MagnoliaThermostatConfigEntry,
+    ThermostatRuntime,
+    entity_options,
+    is_hub,
+)
 from .panel import async_setup_panel
 
 PLATFORMS: list[Platform] = [
@@ -25,6 +31,17 @@ CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Register the sidebar panel and its API once per Home Assistant run."""
     await async_setup_panel(hass)
+
+    # Installs from before the hub existed have only thermostat entries. Add
+    # the hub, so the panel still loads after the last thermostat is deleted.
+    if not any(is_hub(entry) for entry in hass.config_entries.async_entries(DOMAIN)):
+        hass.async_create_task(
+            hass.config_entries.flow.async_init(
+                DOMAIN,
+                context={"source": SOURCE_IMPORT},
+                data={CONF_ENTRY_TYPE: ENTRY_TYPE_HUB},
+            )
+        )
     return True
 
 
@@ -32,6 +49,9 @@ async def async_setup_entry(
     hass: HomeAssistant, entry: MagnoliaThermostatConfigEntry
 ) -> bool:
     """Set up a thermostat from a config entry."""
+    if is_hub(entry):
+        return True  # the panel is registered in async_setup
+
     entry.runtime_data = ThermostatRuntime(entity_options=entity_options(entry.options))
 
     device_registry = dr.async_get(hass)
@@ -60,6 +80,8 @@ async def async_unload_entry(
     hass: HomeAssistant, entry: MagnoliaThermostatConfigEntry
 ) -> bool:
     """Unload a config entry."""
+    if is_hub(entry):
+        return True
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
 
 

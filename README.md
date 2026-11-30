@@ -53,12 +53,16 @@ This integration used to be called Custom Thermostat (`custom_thermostat`). Home
 
 1. Note your thermostats' settings, then delete them and remove the old integration in HACS. Delete `config/custom_components/custom_thermostat` if it is still there.
 2. Install Magnolia Thermostat and restart Home Assistant.
-3. Add your thermostats again from **Settings → Devices & services** or the **Thermostats** page.
+3. Add the integration as described in [Setup](#setup), then add your thermostats again on the **Thermostats** page or with **Add entry**.
 4. In your dashboards, change `custom:custom-thermostat-card` to `custom:magnolia-thermostat-card`. Entity IDs may also have changed, so check automations that use them.
 
 ## Setup
 
-Go to **Settings → Devices & services → Add integration → Magnolia Thermostat**. Add one entry per room.
+Go to **Settings → Devices & services → Add integration → Magnolia Thermostat** and select **Submit**. This adds the **Thermostats panel** entry, which puts the **Thermostats** page in the sidebar. It has no settings, and the page stays there even when you have no thermostats.
+
+Then add one thermostat per room: on the **Thermostats** page, or on the integration's page with **Add entry**. If you already had thermostats before the panel entry existed, it is added for you the next time Home Assistant starts.
+
+Each thermostat has these fields:
 
 | Field | Description |
 |---|---|

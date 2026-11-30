@@ -31,6 +31,7 @@ from .const import (
     DOMAIN,
     OPTIONAL_SENSOR_KEYS,
 )
+from .data import is_hub, thermostat_entries
 
 # Which entities may be chosen for each input: (domains, required device class).
 INPUT_FILTERS: dict[str, tuple[tuple[str, ...], str | None]] = {
@@ -85,7 +86,7 @@ class _ThermostatView(HomeAssistantView):
 
     def _entry(self, entry_id: str) -> ConfigEntry:
         entry = self.hass.config_entries.async_get_entry(entry_id)
-        if entry is None or entry.domain != DOMAIN:
+        if entry is None or entry.domain != DOMAIN or is_hub(entry):
             raise _BadRequest("Thermostat not found")
         return entry
 
@@ -131,7 +132,7 @@ class _ThermostatView(HomeAssistantView):
                 raise _BadRequest(f"{entity_id} is not a {device_class} sensor")
 
         # One thermostat per relay: two controllers on one relay would fight.
-        for other in self.hass.config_entries.async_entries(DOMAIN):
+        for other in thermostat_entries(self.hass):
             if (
                 other.entry_id != exclude_entry_id
                 and other.options.get(CONF_HEATER) == options[CONF_HEATER]
@@ -158,7 +159,7 @@ class ThermostatStateView(_ThermostatView):
         dev_reg = dr.async_get(self.hass)
 
         thermostats: list[dict[str, Any]] = []
-        for entry in self.hass.config_entries.async_entries(DOMAIN):
+        for entry in thermostat_entries(self.hass):
             device = dev_reg.async_get_device(identifiers={(DOMAIN, entry.entry_id)})
             entities: dict[str, str] = {}
             for reg in er.async_entries_for_config_entry(ent_reg, entry.entry_id):

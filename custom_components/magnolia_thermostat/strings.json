@@ -29,10 +29,15 @@
           "window_grace": "Heating may continue this long after the window opens.",
           "power_entity": "Shown on the thermostat's device page."
         }
+      },
+      "hub": {
+        "title": "Add the Thermostats panel",
+        "description": "Adds the Thermostats page to the sidebar. Create and manage your room thermostats there, or add them here with Add entry."
       }
     },
     "abort": {
-      "already_configured": "This heating relay is already controlled by another thermostat."
+      "already_configured": "This heating relay is already controlled by another thermostat.",
+      "hub_already_configured": "The Thermostats panel is already set up."
     }
   },
   "options": {

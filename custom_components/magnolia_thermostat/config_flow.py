@@ -22,6 +22,7 @@ from .const import (
     CONF_CURRENT,
     CONF_DEVIATION,
     CONF_ENERGY_MONTH,
+    CONF_ENTRY_TYPE,
     CONF_ENERGY_TODAY,
     CONF_HEATER,
     CONF_MASTER,
@@ -34,11 +35,15 @@ from .const import (
     DEFAULT_DEVIATION,
     DEFAULT_WINDOW_GRACE,
     DOMAIN,
+    ENTRY_TYPE_HUB,
+    HUB_TITLE,
+    HUB_UNIQUE_ID,
     MAX_DEVIATION,
     MAX_WINDOW_GRACE,
     MIN_DEVIATION,
     MIN_WINDOW_GRACE,
 )
+from .data import is_hub
 
 # Optional measurement inputs and the sensor device class each must have.
 OPTIONAL_SENSOR_CLASSES: dict[str, SensorDeviceClass] = {
@@ -99,14 +104,21 @@ def settings_schema() -> vol.Schema:
 
 
 class MagnoliaThermostatConfigFlow(ConfigFlow, domain=DOMAIN):
-    """Create one thermostat (one device) per room."""
+    """Create the hub (sidebar panel) first, then one thermostat per room."""
 
     VERSION = 1
 
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Ask for the room name, area, entities and parameters."""
+        """Ask for the room name, area, entities and parameters.
+
+        Before the hub exists, set up the hub instead. The panel's API passes
+        user_input directly and always creates a thermostat.
+        """
+        if user_input is None and HUB_UNIQUE_ID not in self._async_current_ids():
+            return await self.async_step_hub()
+
         if user_input is not None:
             # One thermostat per relay: two controllers on one relay would fight.
             self._async_abort_entries_match({CONF_HEATER: user_input[CONF_HEATER]})
@@ -125,6 +137,31 @@ class MagnoliaThermostatConfigFlow(ConfigFlow, domain=DOMAIN):
             }
         ).extend(settings_schema().schema)
         return self.async_show_form(step_id="user", data_schema=schema)
+
+    async def async_step_hub(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Confirm adding the hub, which shows the Thermostats sidebar panel."""
+        if user_input is not None:
+            return await self._async_create_hub()
+        return self.async_show_form(step_id="hub", data_schema=vol.Schema({}))
+
+    async def async_step_import(self, import_data: dict[str, Any]) -> ConfigFlowResult:
+        """Add the hub to an install that has only thermostats."""
+        return await self._async_create_hub()
+
+    async def _async_create_hub(self) -> ConfigFlowResult:
+        await self.async_set_unique_id(HUB_UNIQUE_ID)
+        self._abort_if_unique_id_configured(error="hub_already_configured")
+        return self.async_create_entry(
+            title=HUB_TITLE, data={CONF_ENTRY_TYPE: ENTRY_TYPE_HUB}
+        )
+
+    @classmethod
+    @callback
+    def async_supports_options_flow(cls, config_entry: ConfigEntry) -> bool:
+        """The hub has no settings; only thermostats can be configured."""
+        return not is_hub(config_entry)
 
     @staticmethod
     @callback
