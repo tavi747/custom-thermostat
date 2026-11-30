@@ -3,11 +3,11 @@
   "name": "Custom Thermostat",
   "codeowners": ["@tavi747"],
   "config_flow": true,
-  "dependencies": ["frontend", "http"],
+  "dependencies": ["frontend", "http", "panel_custom"],
   "documentation": "https://github.com/tavi747/custom-thermostat",
   "integration_type": "device",
   "iot_class": "calculated",
   "issue_tracker": "https://github.com/tavi747/custom-thermostat/issues",
   "requirements": [],
-  "version": "0.2.0"
+  "version": "0.3.0"
 }

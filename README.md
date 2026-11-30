@@ -33,7 +33,13 @@ The thermostat re-evaluates whenever one of its inputs changes, when the window 
 
 ### HACS
 
-HACS can install this repository only while it is public. Add it as a custom repository of type **Integration**, then install **Custom Thermostat**.
+[![Open your Home Assistant instance and open this repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=tavi747&repository=custom-thermostat&category=integration)
+
+1. Select the button above. If it doesn't work for you, open **HACS**, go to the **⋮** menu and choose **Custom repositories**. Add `https://github.com/tavi747/custom-thermostat` with the type **Integration**.
+2. Search for **Custom Thermostat** in HACS and select **Download**.
+3. Restart Home Assistant.
+
+HACS tells you when a new release is available.
 
 ### Manual
 
