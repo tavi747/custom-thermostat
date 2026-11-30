@@ -6,8 +6,9 @@ from dataclasses import dataclass
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.core import HomeAssistant
 
-from .const import ENTITY_KEYS
+from .const import CONF_ENTRY_TYPE, DOMAIN, ENTITY_KEYS, ENTRY_TYPE_HUB
 
 
 @dataclass
@@ -21,6 +22,18 @@ class ThermostatRuntime:
 
 
 MagnoliaThermostatConfigEntry = ConfigEntry[ThermostatRuntime]
+
+
+def is_hub(entry: ConfigEntry) -> bool:
+    """Return True for the hub entry, which keeps the sidebar panel loaded."""
+    return entry.data.get(CONF_ENTRY_TYPE) == ENTRY_TYPE_HUB
+
+
+def thermostat_entries(hass: HomeAssistant) -> list[ConfigEntry]:
+    """Return this integration's thermostat entries, without the hub."""
+    return [
+        entry for entry in hass.config_entries.async_entries(DOMAIN) if not is_hub(entry)
+    ]
 
 
 def entity_options(options: dict[str, Any]) -> dict[str, Any]:
