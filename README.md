@@ -1,4 +1,4 @@
-# Custom Thermostat
+# Magnolia Thermostat
 
 A Home Assistant custom integration that creates a virtual thermostat for each room. The thermostat switches a real heating relay based on a master switch, the physical thermostat, a window sensor and the room temperature.
 
@@ -33,23 +33,32 @@ The thermostat re-evaluates whenever one of its inputs changes, when the window 
 
 ### HACS
 
-[![Open your Home Assistant instance and open this repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=tavi747&repository=custom-thermostat&category=integration)
+[![Open your Home Assistant instance and open this repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=tavi747&repository=magnolia-thermostat&category=integration)
 
-1. Select the button above. If it doesn't work for you, open **HACS**, go to the **⋮** menu and choose **Custom repositories**. Add `https://github.com/tavi747/custom-thermostat` with the type **Integration**.
-2. Search for **Custom Thermostat** in HACS and select **Download**.
+1. Select the button above. If it doesn't work for you, open **HACS**, go to the **⋮** menu and choose **Custom repositories**. Add `https://github.com/tavi747/magnolia-thermostat` with the type **Integration**.
+2. Search for **Magnolia Thermostat** in HACS and select **Download**.
 3. Restart Home Assistant.
 
 HACS tells you when a new release is available.
 
 ### Manual
 
-Copy `custom_components/custom_thermostat` into your Home Assistant `config/custom_components/` folder, then restart Home Assistant.
+Copy `custom_components/magnolia_thermostat` into your Home Assistant `config/custom_components/` folder, then restart Home Assistant.
 
 Requires Home Assistant 2026.11 or newer.
 
+### Upgrading from Custom Thermostat (0.6.0 and earlier)
+
+This integration used to be called Custom Thermostat (`custom_thermostat`). Home Assistant treats Magnolia Thermostat as a new integration, so:
+
+1. Note your thermostats' settings, then delete them and remove the old integration in HACS. Delete `config/custom_components/custom_thermostat` if it is still there.
+2. Install Magnolia Thermostat and restart Home Assistant.
+3. Add your thermostats again from **Settings → Devices & services** or the **Thermostats** page.
+4. In your dashboards, change `custom:custom-thermostat-card` to `custom:magnolia-thermostat-card`. Entity IDs may also have changed, so check automations that use them.
+
 ## Setup
 
-Go to **Settings → Devices & services → Add integration → Custom Thermostat**. Add one entry per room.
+Go to **Settings → Devices & services → Add integration → Magnolia Thermostat**. Add one entry per room.
 
 | Field | Description |
 |---|---|
@@ -83,10 +92,10 @@ Each room's device has these entities:
 
 ## Dashboard card
 
-The integration includes a dashboard card. It is loaded automatically, so you don't need to add a resource: edit a dashboard, select **Add card**, and choose **Custom Thermostat**.
+The integration includes a dashboard card. It is loaded automatically, so you don't need to add a resource: edit a dashboard, select **Add card**, and choose **Magnolia Thermostat**.
 
 ```yaml
-type: custom:custom-thermostat-card
+type: custom:magnolia-thermostat-card
 entity: climate.bathroom
 ```
 
@@ -102,7 +111,7 @@ The card finds the window, relay, master switch and measurement sensors on the t
 
 | Option | Default | Description |
 |---|---|---|
-| `entity` | | The `climate` entity of a Custom Thermostat. Required. |
+| `entity` | | The `climate` entity of a Magnolia Thermostat. Required. |
 | `name` | entity name | Card title. |
 | `fields` | `temperature`, `target`, `power`, `energy_month`, `cost_month`, `window` | Tiles to show, in this order. A tile whose entity doesn't exist is hidden. |
 | `step` | `0.5` | Target change per tap of − or +. |

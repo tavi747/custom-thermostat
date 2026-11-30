@@ -32,7 +32,7 @@ from .const import (
     CONF_VOLTAGE,
     DOMAIN,
 )
-from .data import CustomThermostatConfigEntry
+from .data import MagnoliaThermostatConfigEntry
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -83,7 +83,7 @@ MEASUREMENTS: tuple[MeasurementDescription, ...] = (
 
 async def async_setup_entry(
     hass: HomeAssistant,
-    entry: CustomThermostatConfigEntry,
+    entry: MagnoliaThermostatConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Add a sensor for each measurement input that is configured."""
@@ -111,7 +111,7 @@ class MeasurementSensor(SensorEntity):
     entity_description: MeasurementDescription
 
     def __init__(
-        self, entry: CustomThermostatConfigEntry, description: MeasurementDescription
+        self, entry: MagnoliaThermostatConfigEntry, description: MeasurementDescription
     ) -> None:
         self.entity_description = description
         self._source: str = entry.options[description.option]

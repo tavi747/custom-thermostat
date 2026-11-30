@@ -20,7 +20,7 @@ class ThermostatRuntime:
     heat_demand: bool = False
 
 
-CustomThermostatConfigEntry = ConfigEntry[ThermostatRuntime]
+MagnoliaThermostatConfigEntry = ConfigEntry[ThermostatRuntime]
 
 
 def entity_options(options: dict[str, Any]) -> dict[str, Any]:

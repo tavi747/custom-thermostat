@@ -1,4 +1,4 @@
-// Custom Thermostat sidebar panel: master/detail manager for all thermostats.
+// Magnolia Thermostat sidebar panel: master/detail manager for all thermostats.
 // Layout and styling follow the Magnolia Proxy panel.
 
 const PANEL_CSS = `
@@ -203,7 +203,7 @@ const PANEL_HTML = `
         <div class="brand">
           <button class="iconbtn" id="menuBtn" data-act="menu" aria-label="Open sidebar" hidden><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
           <div class="mark"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z"/></svg></div>
-          <h1>Thermostats<small>Custom Thermostat</small></h1>
+          <h1>Thermostats<small>Magnolia Thermostat</small></h1>
         </div>
         <div class="search">
           <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>
@@ -554,7 +554,7 @@ function applyScreen(){
 /* ---------- data ---------- */
 const isDirty = () => { const t = cur(); return !!(t && S.draft && Object.keys(draftChanges(S.draft, t)).length); };
 async function load(){
-  const data = await api("GET", "custom_thermostat/state");
+  const data = await api("GET", "magnolia_thermostat/state");
   // Keep unsaved edits; otherwise follow changes made elsewhere (options dialog, number entities).
   const keep = isDirty();
   S.data = data; S.loading = false; S.loadErr = null;
@@ -654,7 +654,7 @@ const ACT = {
   "save": async () => {
     const t = cur(), d = S.draft; if (!t || !d) return;
     const body = draftChanges(d, t); if (!Object.keys(body).length) return;
-    const ok = await act(() => api("PATCH", "custom_thermostat/thermostats/" + t.entry_id, body), "Saved " + (d.name.trim() || t.title));
+    const ok = await act(() => api("PATCH", "magnolia_thermostat/thermostats/" + t.entry_id, body), "Saved " + (d.name.trim() || t.title));
     if (ok) { const nt = cur(); if (nt) S.draft = newDraft(nt); render(); }
   },
   "new": () => openSheet({ type:"new", draft:{ name:"", area_id:"", text:{}, options:{ deviation:PARAMS.deviation.def, window_grace:PARAMS.window_grace.def } } }),
@@ -663,7 +663,7 @@ const ACT = {
     const options = { deviation:num(n.options.deviation), window_grace:num(n.options.window_grace) };
     for (const i of INPUTS) { const v = (n.text[i.key] || "").trim(); if (v) options[i.key] = v; }
     let created = null;
-    const ok = await act(async () => { created = await api("POST", "custom_thermostat/thermostats", { name:n.name.trim(), area_id:n.area_id || null, options }); }, "Thermostat created", true);
+    const ok = await act(async () => { created = await api("POST", "magnolia_thermostat/thermostats", { name:n.name.trim(), area_id:n.area_id || null, options }); }, "Thermostat created", true);
     if (ok) {
       S.sheet = null;
       // The new entry loads in the background; reload once more to pick up its entities.
@@ -675,7 +675,7 @@ const ACT = {
   "delete": () => { const t = cur(); if (t) openSheet({ type:"delete", id:t.entry_id }); },
   "do-delete": async () => {
     const id = S.sheet.id;
-    const ok = await act(() => api("DELETE", "custom_thermostat/thermostats/" + id), "Thermostat deleted", true);
+    const ok = await act(() => api("DELETE", "magnolia_thermostat/thermostats/" + id), "Thermostat deleted", true);
     if (ok) { S.sheet = null; S.screen = "list"; render(); }
   },
   "sheet-close": closeSheet,
@@ -729,7 +729,7 @@ return {
 };
 }
 
-class CustomThermostatPanel extends HTMLElement {
+class MagnoliaThermostatPanel extends HTMLElement {
   constructor() {
     super();
     this.attachShadow({ mode: "open" });
@@ -751,4 +751,4 @@ class CustomThermostatPanel extends HTMLElement {
   set panel(_value) {}
 }
 
-customElements.define("custom-thermostat-panel", CustomThermostatPanel);
+customElements.define("magnolia-thermostat-panel", MagnoliaThermostatPanel);

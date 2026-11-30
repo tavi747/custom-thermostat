@@ -1,11 +1,11 @@
-"""Constants for the Custom Thermostat integration."""
+"""Constants for the Magnolia Thermostat integration."""
 
 from __future__ import annotations
 
 from datetime import timedelta
 from typing import Final
 
-DOMAIN: Final = "custom_thermostat"
+DOMAIN: Final = "magnolia_thermostat"
 
 CONF_AREA: Final = "area"
 CONF_MASTER: Final = "master_entity"
@@ -62,14 +62,14 @@ ATTR_HEAT_DEMAND: Final = "heat_demand"
 ATTR_SOURCE_ENTITY: Final = "source_entity"
 
 # Sidebar panel
-PANEL_URL_PATH: Final = "custom-thermostat"
+PANEL_URL_PATH: Final = "magnolia-thermostat"
 PANEL_TITLE: Final = "Thermostats"
 PANEL_ICON: Final = "mdi:thermostat"
-PANEL_ELEMENT: Final = "custom-thermostat-panel"
-STATIC_BASE_URL: Final = "/custom_thermostat_static"
+PANEL_ELEMENT: Final = "magnolia-thermostat-panel"
+STATIC_BASE_URL: Final = "/magnolia_thermostat_static"
 
 # Dashboard card
-CARD_ELEMENT: Final = "custom-thermostat-card"
+CARD_ELEMENT: Final = "magnolia-thermostat-card"
 
 
 def signal_settings(entry_id: str) -> str:

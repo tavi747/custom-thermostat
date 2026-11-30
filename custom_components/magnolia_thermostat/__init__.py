@@ -1,4 +1,4 @@
-"""Custom Thermostat: a virtual thermostat that drives a real heating relay."""
+"""Magnolia Thermostat: a virtual thermostat that drives a real heating relay."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.typing import ConfigType
 
 from .const import CONF_AREA, DOMAIN, signal_settings
-from .data import CustomThermostatConfigEntry, ThermostatRuntime, entity_options
+from .data import MagnoliaThermostatConfigEntry, ThermostatRuntime, entity_options
 from .panel import async_setup_panel
 
 PLATFORMS: list[Platform] = [
@@ -29,7 +29,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 
 
 async def async_setup_entry(
-    hass: HomeAssistant, entry: CustomThermostatConfigEntry
+    hass: HomeAssistant, entry: MagnoliaThermostatConfigEntry
 ) -> bool:
     """Set up a thermostat from a config entry."""
     entry.runtime_data = ThermostatRuntime(entity_options=entity_options(entry.options))
@@ -42,7 +42,7 @@ async def async_setup_entry(
         config_entry_id=entry.entry_id,
         identifiers=identifiers,
         name=entry.title,
-        manufacturer="Custom Thermostat",
+        manufacturer="Magnolia Thermostat",
         model="Virtual thermostat",
     )
 
@@ -57,14 +57,14 @@ async def async_setup_entry(
 
 
 async def async_unload_entry(
-    hass: HomeAssistant, entry: CustomThermostatConfigEntry
+    hass: HomeAssistant, entry: MagnoliaThermostatConfigEntry
 ) -> bool:
     """Unload a config entry."""
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
 
 
 async def _async_entry_updated(
-    hass: HomeAssistant, entry: CustomThermostatConfigEntry
+    hass: HomeAssistant, entry: MagnoliaThermostatConfigEntry
 ) -> None:
     """Reload when an input entity changed; otherwise apply parameters live."""
     if entity_options(entry.options) != entry.runtime_data.entity_options:

@@ -26,7 +26,7 @@ from .const import (
     DOMAIN,
     signal_state,
 )
-from .data import CustomThermostatConfigEntry
+from .data import MagnoliaThermostatConfigEntry
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -60,7 +60,7 @@ MIRRORS: tuple[MirrorDescription, ...] = (
 
 async def async_setup_entry(
     hass: HomeAssistant,
-    entry: CustomThermostatConfigEntry,
+    entry: MagnoliaThermostatConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Set up the binary sensors for a thermostat."""
@@ -77,7 +77,7 @@ class _ThermostatBinarySensor(BinarySensorEntity):
     _attr_has_entity_name = True
     _attr_should_poll = False
 
-    def __init__(self, entry: CustomThermostatConfigEntry, key: str) -> None:
+    def __init__(self, entry: MagnoliaThermostatConfigEntry, key: str) -> None:
         self._entry = entry
         self._attr_unique_id = f"{entry.entry_id}_{key}"
         self._attr_device_info = DeviceInfo(identifiers={(DOMAIN, entry.entry_id)})
@@ -89,7 +89,7 @@ class MirrorBinarySensor(_ThermostatBinarySensor):
     entity_description: MirrorDescription
 
     def __init__(
-        self, entry: CustomThermostatConfigEntry, description: MirrorDescription
+        self, entry: MagnoliaThermostatConfigEntry, description: MirrorDescription
     ) -> None:
         super().__init__(entry, description.key)
         self.entity_description = description
@@ -131,7 +131,7 @@ class HeatDemandBinarySensor(_ThermostatBinarySensor):
 
     _attr_translation_key = "heat_demand"
 
-    def __init__(self, entry: CustomThermostatConfigEntry) -> None:
+    def __init__(self, entry: MagnoliaThermostatConfigEntry) -> None:
         super().__init__(entry, "heat_demand")
 
     async def async_added_to_hass(self) -> None:

@@ -148,8 +148,8 @@ class _ThermostatView(HomeAssistantView):
 class ThermostatStateView(_ThermostatView):
     """Return all thermostats, the entities each input may use, and the areas."""
 
-    url = "/api/custom_thermostat/state"
-    name = "api:custom_thermostat:state"
+    url = "/api/magnolia_thermostat/state"
+    name = "api:magnolia_thermostat:state"
 
     async def get(self, request: web.Request) -> web.Response:
         if (err := self._admin_error(request)) is not None:
@@ -211,8 +211,8 @@ class ThermostatStateView(_ThermostatView):
 class ThermostatsView(_ThermostatView):
     """Create a thermostat."""
 
-    url = "/api/custom_thermostat/thermostats"
-    name = "api:custom_thermostat:thermostats"
+    url = "/api/magnolia_thermostat/thermostats"
+    name = "api:magnolia_thermostat:thermostats"
 
     async def post(self, request: web.Request) -> web.Response:
         if (err := self._admin_error(request)) is not None:
@@ -245,8 +245,8 @@ class ThermostatsView(_ThermostatView):
 class ThermostatDetailView(_ThermostatView):
     """Change or delete a thermostat."""
 
-    url = "/api/custom_thermostat/thermostats/{entry_id}"
-    name = "api:custom_thermostat:thermostat_detail"
+    url = "/api/magnolia_thermostat/thermostats/{entry_id}"
+    name = "api:magnolia_thermostat:thermostat_detail"
 
     async def patch(self, request: web.Request, entry_id: str) -> web.Response:
         if (err := self._admin_error(request)) is not None:

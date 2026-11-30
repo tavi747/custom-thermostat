@@ -1,4 +1,4 @@
-"""Config flow for the Custom Thermostat integration."""
+"""Config flow for the Magnolia Thermostat integration."""
 
 from __future__ import annotations
 
@@ -98,7 +98,7 @@ def settings_schema() -> vol.Schema:
     return vol.Schema(schema)
 
 
-class CustomThermostatConfigFlow(ConfigFlow, domain=DOMAIN):
+class MagnoliaThermostatConfigFlow(ConfigFlow, domain=DOMAIN):
     """Create one thermostat (one device) per room."""
 
     VERSION = 1
@@ -130,10 +130,10 @@ class CustomThermostatConfigFlow(ConfigFlow, domain=DOMAIN):
     @callback
     def async_get_options_flow(config_entry: ConfigEntry) -> OptionsFlow:
         """Return the options flow."""
-        return CustomThermostatOptionsFlow()
+        return MagnoliaThermostatOptionsFlow()
 
 
-class CustomThermostatOptionsFlow(OptionsFlow):
+class MagnoliaThermostatOptionsFlow(OptionsFlow):
     """Change the entities and parameters of an existing thermostat."""
 
     async def async_step_init(

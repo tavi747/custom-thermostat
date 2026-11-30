@@ -48,7 +48,7 @@ async def async_setup_panel(hass: HomeAssistant) -> None:
         require_admin=True,
     )
 
-    # The dashboard card (custom:custom-thermostat-card) is loaded on every
+    # The dashboard card (custom:magnolia-thermostat-card) is loaded on every
     # frontend page, so it needs no manual Lovelace resource.
     card_version = await _async_script_hash(hass, CARD_ELEMENT)
     add_extra_js_url(hass, f"{STATIC_BASE_URL}/{CARD_ELEMENT}.js?v={card_version}")

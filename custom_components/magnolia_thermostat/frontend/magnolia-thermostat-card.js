@@ -1,6 +1,6 @@
-// Custom Thermostat dashboard card: custom:custom-thermostat-card
+// Magnolia Thermostat dashboard card: custom:magnolia-thermostat-card
 //
-// Shows one thermostat of the Custom Thermostat integration: an animated
+// Shows one thermostat of the Magnolia Thermostat integration: an animated
 // underfloor-heating scene (canvas), a status that follows the heating relay,
 // a window indicator, a configurable grid of value tiles and -/+ buttons for
 // the target temperature.
@@ -10,9 +10,9 @@
 // required option. Any of them can be overridden with `entities:`.
 
 (() => {
-  const TAG = "custom-thermostat-card";
+  const TAG = "magnolia-thermostat-card";
   const EDITOR_TAG = `${TAG}-editor`;
-  const DOMAIN = "custom_thermostat";
+  const DOMAIN = "magnolia_thermostat";
   if (customElements.get(TAG)) return;
 
   // ------------------------------------------------------------------ fields
@@ -627,7 +627,7 @@ ha-card{height:100%;box-sizing:border-box;overflow:hidden;container-type:inline-
 
   // ------------------------------------------------------------------ card
 
-  class CustomThermostatCard extends HTMLElement {
+  class MagnoliaThermostatCard extends HTMLElement {
     static getConfigElement() {
       return document.createElement(EDITOR_TAG);
     }
@@ -1159,7 +1159,7 @@ ha-card{height:100%;box-sizing:border-box;overflow:hidden;container-type:inline-
     decimals: "Most decimals shown on the tiles, from 0 to 2.",
   };
 
-  class CustomThermostatCardEditor extends HTMLElement {
+  class MagnoliaThermostatCardEditor extends HTMLElement {
     setConfig(config) {
       this._config = config;
       this._render();
@@ -1192,15 +1192,15 @@ ha-card{height:100%;box-sizing:border-box;overflow:hidden;container-type:inline-
     }
   }
 
-  customElements.define(TAG, CustomThermostatCard);
-  customElements.define(EDITOR_TAG, CustomThermostatCardEditor);
+  customElements.define(TAG, MagnoliaThermostatCard);
+  customElements.define(EDITOR_TAG, MagnoliaThermostatCardEditor);
 
   window.customCards = window.customCards || [];
   window.customCards.push({
     type: TAG,
-    name: "Custom Thermostat",
+    name: "Magnolia Thermostat",
     description: "Animated underfloor-heating card with relay status, window indicator and target controls.",
     preview: true,
-    documentationURL: "https://github.com/tavi747/custom-thermostat",
+    documentationURL: "https://github.com/tavi747/magnolia-thermostat",
   });
 })();

@@ -1,4 +1,4 @@
-"""Climate entity for the Custom Thermostat integration.
+"""Climate entity for the Magnolia Thermostat integration.
 
 The control logic mirrors the "Underfloor heating thermostat with window and
 hysteresis" blueprint:
@@ -80,7 +80,7 @@ from .const import (
     signal_settings,
     signal_state,
 )
-from .data import CustomThermostatConfigEntry
+from .data import MagnoliaThermostatConfigEntry
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -89,11 +89,11 @@ HA_DOMAIN = "homeassistant"
 
 async def async_setup_entry(
     hass: HomeAssistant,
-    entry: CustomThermostatConfigEntry,
+    entry: MagnoliaThermostatConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Set up the thermostat entity for a config entry."""
-    async_add_entities([CustomThermostat(entry)])
+    async_add_entities([MagnoliaThermostat(entry)])
 
 
 def _as_float(value: str | None) -> float | None:
@@ -107,7 +107,7 @@ def _as_float(value: str | None) -> float | None:
     return number if math.isfinite(number) else None
 
 
-class CustomThermostat(ClimateEntity, RestoreEntity):
+class MagnoliaThermostat(ClimateEntity, RestoreEntity):
     """A virtual thermostat that switches a real heating relay."""
 
     _attr_has_entity_name = True
@@ -125,7 +125,7 @@ class CustomThermostat(ClimateEntity, RestoreEntity):
     _attr_min_temp = MIN_TEMP
     _attr_max_temp = MAX_TEMP
 
-    def __init__(self, entry: CustomThermostatConfigEntry) -> None:
+    def __init__(self, entry: MagnoliaThermostatConfigEntry) -> None:
         """Initialise the thermostat from the entry's options."""
         self._entry = entry
         options = entry.options

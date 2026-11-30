@@ -28,7 +28,7 @@ from .const import (
     MIN_WINDOW_GRACE,
     signal_settings,
 )
-from .data import CustomThermostatConfigEntry
+from .data import MagnoliaThermostatConfigEntry
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -65,7 +65,7 @@ PARAMETERS: tuple[ParameterDescription, ...] = (
 
 async def async_setup_entry(
     hass: HomeAssistant,
-    entry: CustomThermostatConfigEntry,
+    entry: MagnoliaThermostatConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Set up the parameter numbers for a thermostat."""
@@ -83,7 +83,7 @@ class ParameterNumber(NumberEntity):
     entity_description: ParameterDescription
 
     def __init__(
-        self, entry: CustomThermostatConfigEntry, description: ParameterDescription
+        self, entry: MagnoliaThermostatConfigEntry, description: ParameterDescription
     ) -> None:
         self._entry = entry
         self.entity_description = description
