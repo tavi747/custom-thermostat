@@ -1,13 +1,19 @@
 {
   "domain": "magnolia_thermostat",
   "name": "Magnolia Thermostat",
-  "codeowners": ["@tavi747"],
+  "codeowners": [
+    "@tavi747"
+  ],
   "config_flow": true,
-  "dependencies": ["frontend", "http", "panel_custom"],
+  "dependencies": [
+    "frontend",
+    "http",
+    "panel_custom"
+  ],
   "documentation": "https://github.com/tavi747/magnolia-thermostat",
   "integration_type": "device",
   "iot_class": "calculated",
   "issue_tracker": "https://github.com/tavi747/magnolia-thermostat/issues",
   "requirements": [],
-  "version": "0.6.0"
+  "version": "0.6.1"
 }
