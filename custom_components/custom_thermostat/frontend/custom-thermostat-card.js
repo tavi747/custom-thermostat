@@ -93,13 +93,13 @@ ha-card{height:100%;box-sizing:border-box;overflow:hidden;container-type:inline-
   background:radial-gradient(circle at 50% 40%,rgba(127,127,127,.10),rgba(127,127,127,.03) 70%)}
 .illus canvas{width:100%;height:100%;display:block}
 .unavailable .illus{opacity:.5;filter:grayscale(1)}
-.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .tiles:empty{display:none}
-.tile{display:flex;flex-direction:column;gap:3px;padding:9px 12px;border-radius:12px;background:var(--ct-tile);min-width:0;cursor:pointer}
-.tile .v{font-size:17px;font-weight:600;color:var(--primary-text-color);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tile .l{display:flex;align-items:center;gap:5px;font-size:13px;color:var(--secondary-text-color);min-width:0}
+.tile{display:flex;flex-direction:column;padding:6px 9px;border-radius:10px;background:var(--ct-tile);min-width:0;cursor:pointer}
+.tile .v{font-size:14px;font-weight:600;color:var(--primary-text-color);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .l{display:flex;align-items:center;gap:3px;font-size:11px;color:var(--secondary-text-color);min-width:0}
 .tile .l span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tile .l ha-icon{--mdc-icon-size:16px;flex:none}
+.tile .l ha-icon{--mdc-icon-size:13px;flex:none}
 .tile[data-f=temperature] .l ha-icon{color:#29b6f6}
 .tile[data-f=power] .l ha-icon,.tile.on[data-f=relay] .l ha-icon,.tile.on[data-f=heat_demand] .l ha-icon{color:var(--ct-heat)}
 .tile.open[data-f=window] .l ha-icon{color:var(--ct-cold)}
