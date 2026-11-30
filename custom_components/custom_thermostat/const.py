@@ -68,6 +68,9 @@ PANEL_ICON: Final = "mdi:thermostat"
 PANEL_ELEMENT: Final = "custom-thermostat-panel"
 STATIC_BASE_URL: Final = "/custom_thermostat_static"
 
+# Dashboard card
+CARD_ELEMENT: Final = "custom-thermostat-card"
+
 
 def signal_settings(entry_id: str) -> str:
     """Dispatcher signal sent when a thermostat's parameters change."""

@@ -81,6 +81,43 @@ Each room's device has these entities:
 | Deviation, Window grace time (configuration numbers) | The hysteresis parameters. Changes apply immediately, without reloading the thermostat. |
 | Power, Current, Voltage, Energy this month, Energy today (sensors) | Show the optional measurement inputs, with the source's unit. They exist only for the inputs that are set. The energy sensors have no state class, so they don't appear a second time in the Energy dashboard: use the original sensors there. |
 
+## Dashboard card
+
+The integration includes a dashboard card. It is loaded automatically, so you don't need to add a resource: edit a dashboard, select **Add card**, and choose **Custom Thermostat**.
+
+```yaml
+type: custom:custom-thermostat-card
+entity: climate.bathroom
+```
+
+The card shows:
+
+- **Status**: *Heating* while the heating relay is on. Otherwise *Idle*, *Off*, *Master off* or *Relay unavailable*.
+- **Window indicator**: *Window open* or *Window closed*, from the thermostat's window sensor.
+- **Animation**: an underfloor heating scene. While the master switch is on, a soft light pulse travels along the pipe and the thermostat's LED breathes. While the relay is on, hot water flows through the pipe, the floor glows and heat rises from it. When the window opens, it swings open and cold air flows in. The animation pauses when the card is off screen, and stays still when your device asks for reduced motion.
+- **Tiles**: the values you choose.
+- **− / +** to change the target temperature, and a power button to switch between Heat and Off. Quick taps are sent as a single change.
+
+The card finds the window, relay, master switch and measurement sensors on the thermostat's device, so `entity` is the only required option. Select a tile or the window indicator to open its entity.
+
+| Option | Default | Description |
+|---|---|---|
+| `entity` | | The `climate` entity of a Custom Thermostat. Required. |
+| `name` | entity name | Card title. |
+| `fields` | `temperature`, `target`, `power`, `energy_month`, `cost_month`, `window` | Tiles to show, in this order. A tile whose entity doesn't exist is hidden. |
+| `step` | `0.5` | Target change per tap of − or +. |
+| `show_status`, `show_window`, `show_controls`, `animations` | `true` | Show or hide each part. |
+| `price` | | Price per kWh, for the cost tiles. |
+| `price_entity` | | Entity holding the price per kWh. Used instead of `price`. |
+| `currency` | Home Assistant's currency | Shown with the cost. |
+| `humidity_entity` | | A humidity sensor, for the `humidity` tile. |
+| `labels` | | Replace tile labels, for example `labels: {energy_month: Month}`. |
+| `entities` | | Override a detected entity, for example `entities: {window: binary_sensor.bathroom_window}`. Keys: `master`, `thermostat_request`, `window`, `heater`, `heat_demand`, `power`, `current`, `voltage`, `energy_month`, `energy_today`, `deviation`. |
+
+Available fields: `temperature`, `target`, `humidity`, `power`, `current`, `voltage`, `energy_today`, `energy_month`, `cost_today`, `cost_month`, `window`, `relay`, `master`, `thermostat_request`, `heat_demand`, `mode`, `thresholds` (the temperatures where the relay turns on and off).
+
+All options can be set in the card's visual editor.
+
 ## Thermostats page
 
 The **Thermostats** page in the sidebar is visible to administrators. It lists every thermostat with its current state. For each one, you can:
