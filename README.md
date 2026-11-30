@@ -106,7 +106,7 @@ The card finds the window, relay, master switch and measurement sensors on the t
 | `name` | entity name | Card title. |
 | `fields` | `temperature`, `target`, `power`, `energy_month`, `cost_month`, `window` | Tiles to show, in this order. A tile whose entity doesn't exist is hidden. |
 | `step` | `0.5` | Target change per tap of − or +. |
-| `show_status`, `show_window`, `show_controls`, `animations` | `true` | Show or hide each part. |
+| `show_status`, `show_window`, `show_request`, `show_controls`, `animations` | `true` | Show or hide each part. |
 | `price` | | Price per kWh, for the cost tiles. |
 | `price_entity` | | Entity holding the price per kWh. Used instead of `price`. |
 | `currency` | Home Assistant's currency | Shown with the cost. |

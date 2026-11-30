@@ -51,6 +51,7 @@
     step: 0.5,
     show_status: true,
     show_window: true,
+    show_request: true,
     show_controls: true,
     animations: true,
   };
@@ -79,10 +80,14 @@ ha-card{height:100%;box-sizing:border-box;overflow:hidden;container-type:inline-
 .chips{display:flex;align-items:center;gap:10px;flex:none}
 .status{display:flex;align-items:center;gap:7px;font-size:14px;color:var(--secondary-text-color);white-space:nowrap}
 .dot{width:10px;height:10px;border-radius:50%;background:var(--disabled-text-color,#9e9e9e);flex:none}
-.heating .status{color:var(--primary-text-color)}
-.heating .dot{background:var(--ct-heat);box-shadow:0 0 0 3px color-mix(in srgb,var(--ct-heat) 30%,transparent);animation:ct-pulse 1.8s ease-in-out infinite}
-.idle .dot{background:color-mix(in srgb,var(--ct-heat) 45%,var(--disabled-text-color,#9e9e9e))}
-.warn .dot{background:var(--warning-color,#ffa726)}
+.heating .main{color:var(--primary-text-color)}
+.heating .main .dot{background:var(--ct-heat);box-shadow:0 0 0 3px color-mix(in srgb,var(--ct-heat) 30%,transparent);animation:ct-pulse 1.8s ease-in-out infinite}
+.idle .main .dot{background:color-mix(in srgb,var(--ct-heat) 45%,var(--disabled-text-color,#9e9e9e))}
+.warn .main .dot{background:var(--warning-color,#ffa726)}
+.req{cursor:pointer}
+.req .dot{background:var(--disabled-text-color,#9e9e9e);transition:background .3s,box-shadow .3s}
+.req.on{color:var(--primary-text-color)}
+.req.on .dot{background:var(--ct-heat);box-shadow:0 0 0 3px color-mix(in srgb,var(--ct-heat) 30%,transparent)}
 @keyframes ct-pulse{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--ct-heat) 10%,transparent)}}
 .win{display:flex;align-items:center;gap:4px;font-size:12px;font-weight:500;padding:3px 9px 3px 6px;border-radius:12px;
   background:rgba(127,127,127,.12);color:var(--secondary-text-color);cursor:pointer;white-space:nowrap}
@@ -724,7 +729,8 @@ ha-card{height:100%;box-sizing:border-box;overflow:hidden;container-type:inline-
       <div class="name"></div>
       <div class="chips">
         <div class="win" role="button" tabindex="0"><ha-icon></ha-icon><span></span></div>
-        <div class="status"><span class="dot"></span><span class="stxt"></span></div>
+        <div class="status req" role="button" tabindex="0"><span class="dot"></span><span class="rtxt">Request</span></div>
+        <div class="status main"><span class="dot"></span><span class="stxt"></span></div>
       </div>
     </div>
     <div class="body">
@@ -742,7 +748,7 @@ ha-card{height:100%;box-sizing:border-box;overflow:hidden;container-type:inline-
       const $ = (s) => this.shadowRoot.querySelector(s);
       this._el = {
         card: $("ha-card"), name: $(".name"), win: $(".win"), winIcon: $(".win ha-icon"), winText: $(".win span"),
-        status: $(".status"), stxt: $(".stxt"), illus: $(".illus"), canvas: $("canvas"), tiles: $(".tiles"),
+        status: $(".status.main"), req: $(".req"), rtxt: $(".rtxt"), stxt: $(".stxt"), illus: $(".illus"), canvas: $("canvas"), tiles: $(".tiles"),
         ctl: $(".ctl"), mode: $(".mode"), minus: $(".minus"), plus: $(".plus"), set: $(".set"), tv: $(".tv"),
       };
       const more = (id) => id && this._fire("hass-more-info", { entityId: id });
@@ -758,6 +764,9 @@ ha-card{height:100%;box-sizing:border-box;overflow:hidden;container-type:inline-
       this._el.illus.addEventListener("keydown", key(openMain));
       this._el.win.addEventListener("click", openWin);
       this._el.win.addEventListener("keydown", key(openWin));
+      const openReq = () => more(this._roles().thermostat_request);
+      this._el.req.addEventListener("click", openReq);
+      this._el.req.addEventListener("keydown", key(openReq));
       this._el.minus.addEventListener("click", () => this._nudge(-1));
       this._el.plus.addEventListener("click", () => this._nudge(1));
       this._el.mode.addEventListener("click", () => this._toggleMode());
@@ -801,6 +810,14 @@ ha-card{height:100%;box-sizing:border-box;overflow:hidden;container-type:inline-
       el.win.classList.toggle("open", winOpen);
       el.winIcon.setAttribute("icon", winOpen ? "mdi:window-open-variant" : "mdi:window-closed-variant");
       el.winText.textContent = !isKnown(win) ? "Window ?" : winOpen ? "Window open" : "Window closed";
+
+      // thermostat request indicator
+      const req = this._st("thermostat_request");
+      const reqOn = isOn(req);
+      el.req.classList.toggle("hidden", !c.show_request || !req);
+      el.req.classList.toggle("on", reqOn);
+      el.req.setAttribute("aria-pressed", reqOn ? "true" : "false");
+      el.req.title = !isKnown(req) ? "Thermostat request unavailable" : reqOn ? "Thermostat is calling for heat" : "Thermostat request off";
 
       this._renderTiles();
 
@@ -1054,6 +1071,7 @@ ha-card{height:100%;box-sizing:border-box;overflow:hidden;container-type:inline-
       schema: [
         { name: "show_status", selector: { boolean: {} } },
         { name: "show_window", selector: { boolean: {} } },
+        { name: "show_request", selector: { boolean: {} } },
         { name: "show_controls", selector: { boolean: {} } },
         { name: "animations", selector: { boolean: {} } },
       ],
@@ -1084,6 +1102,7 @@ ha-card{height:100%;box-sizing:border-box;overflow:hidden;container-type:inline-
     fields: "Fields to show (in this order)",
     show_status: "Show heating status",
     show_window: "Show window indicator",
+    show_request: "Show thermostat request indicator",
     show_controls: "Show − / + controls",
     animations: "Animations",
     step: "Target step",
