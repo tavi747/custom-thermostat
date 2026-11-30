@@ -106,6 +106,7 @@ The card finds the window, relay, master switch and measurement sensors on the t
 | `name` | entity name | Card title. |
 | `fields` | `temperature`, `target`, `power`, `energy_month`, `cost_month`, `window` | Tiles to show, in this order. A tile whose entity doesn't exist is hidden. |
 | `step` | `0.5` | Target change per tap of − or +. |
+| `decimals` | `2` | Most decimals shown on numeric tiles, from 0 to 2. Values above 2 are treated as 2. A sensor's own display precision is used when it is lower. |
 | `show_status`, `show_window`, `show_request`, `show_controls`, `animations` | `true` | Show or hide each part. |
 | `price` | | Price per kWh, for the cost tiles. |
 | `price_entity` | | Entity holding the price per kWh. Used instead of `price`. |

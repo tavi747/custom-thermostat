@@ -49,6 +49,7 @@
   const DEFAULTS = {
     fields: DEFAULT_FIELDS,
     step: 0.5,
+    decimals: 2,
     show_status: true,
     show_window: true,
     show_request: true,
@@ -894,8 +895,40 @@ ha-card{height:100%;box-sizing:border-box;overflow:hidden;container-type:inline-
       });
     }
 
+    // Most decimals shown on a number: the `decimals` option, capped at 2.
+    _decimals() {
+      const d = num(this._config.decimals);
+      return d == null ? 2 : clamp(Math.round(d), 0, 2);
+    }
+
+    _number(v, minDigits = 0) {
+      const max = this._decimals();
+      const opts = { minimumFractionDigits: Math.min(minDigits, max), maximumFractionDigits: max };
+      try {
+        return new Intl.NumberFormat(this._hass.locale?.language || undefined, opts).format(v);
+      } catch (e) {
+        return Number(v.toFixed(max)).toString();
+      }
+    }
+
     _fmt(st) {
       if (!isKnown(st)) return "—";
+      const raw = String(st.state).trim();
+      if (raw !== "" && Number.isFinite(Number(raw))) {
+        const ent = this._hass.entities && this._hass.entities[st.entity_id];
+        const prec = ent && num(ent.display_precision);
+        let max = this._decimals();
+        if (prec != null) max = Math.min(max, prec);
+        const v = Number(raw);
+        let txt;
+        try {
+          txt = new Intl.NumberFormat(this._hass.locale?.language || undefined, { minimumFractionDigits: prec != null ? max : 0, maximumFractionDigits: max }).format(v);
+        } catch (e) {
+          txt = Number(v.toFixed(max)).toString();
+        }
+        const u = st.attributes.unit_of_measurement;
+        return u ? `${txt}${u === "%" || u === "°" ? "" : " "}${u}` : txt;
+      }
       try {
         return this._hass.formatEntityState(st);
       } catch (e) {
@@ -942,7 +975,7 @@ ha-card{height:100%;box-sizing:border-box;overflow:hidden;container-type:inline-
       const st = h.states[id];
       const a = (st && st.attributes) || {};
       const unit = (h.config && h.config.unit_system && h.config.unit_system.temperature) || "°C";
-      const temp = (v) => (v == null ? "—" : `${Number(v).toFixed(1)} ${unit}`);
+      const temp = (v) => (v == null ? "—" : `${this._number(Number(v), 1)} ${unit}`);
       switch (f) {
         case "temperature":
           return { show: true, id: this._roles().temperature || id, value: temp(num(a.current_temperature)) };
@@ -984,7 +1017,7 @@ ha-card{height:100%;box-sizing:border-box;overflow:hidden;container-type:inline-
           const d = this._st("deviation");
           const t = this._targetValue();
           const dv = d && num(d.state);
-          return { show: !!d, id: d && d.entity_id, value: dv == null || t == null ? "—" : `${(t - dv).toFixed(1)} – ${(t + dv).toFixed(1)}` };
+          return { show: !!d, id: d && d.entity_id, value: dv == null || t == null ? "—" : `${this._number(t - dv, 1)} – ${this._number(t + dv, 1)}` };
         }
         default:
           return { show: false };
@@ -1076,7 +1109,14 @@ ha-card{height:100%;box-sizing:border-box;overflow:hidden;container-type:inline-
         { name: "animations", selector: { boolean: {} } },
       ],
     },
-    { name: "step", selector: { number: { min: 0.1, max: 5, step: 0.1, mode: "box", unit_of_measurement: "°" } } },
+    {
+      type: "grid",
+      name: "",
+      schema: [
+        { name: "step", selector: { number: { min: 0.1, max: 5, step: 0.1, mode: "box", unit_of_measurement: "°" } } },
+        { name: "decimals", selector: { number: { min: 0, max: 2, step: 1, mode: "box" } } },
+      ],
+    },
     {
       type: "expandable",
       name: "",
@@ -1106,6 +1146,7 @@ ha-card{height:100%;box-sizing:border-box;overflow:hidden;container-type:inline-
     show_controls: "Show − / + controls",
     animations: "Animations",
     step: "Target step",
+    decimals: "Decimals (at most)",
     price: "Price per kWh",
     currency: "Currency",
     price_entity: "Price entity (instead of a fixed price)",
@@ -1115,6 +1156,7 @@ ha-card{height:100%;box-sizing:border-box;overflow:hidden;container-type:inline-
   const HELPERS = {
     fields: "Fields whose entity is not configured on the thermostat are hidden automatically.",
     price_entity: "Used for the cost fields; overrides the fixed price.",
+    decimals: "Most decimals shown on the tiles, from 0 to 2.",
   };
 
   class CustomThermostatCardEditor extends HTMLElement {
