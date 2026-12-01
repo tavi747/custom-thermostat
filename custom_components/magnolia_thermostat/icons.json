@@ -14,6 +14,12 @@
         "state": { "off": "mdi:thermometer-check" }
       }
     },
+    "switch": {
+      "override": {
+        "default": "mdi:calendar-clock",
+        "state": { "on": "mdi:hand-back-right" }
+      }
+    },
     "sensor": {
       "energy_month": { "default": "mdi:calendar-month" },
       "energy_today": { "default": "mdi:calendar-today" }

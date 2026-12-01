@@ -14,6 +14,7 @@ from homeassistant.config_entries import SOURCE_USER, ConfigEntry, ConfigEntrySt
 from homeassistant.const import CONF_NAME
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers import (
     area_registry as ar,
     device_registry as dr,
@@ -23,7 +24,12 @@ from homeassistant.helpers import (
 from .config_flow import OPTIONAL_SENSOR_CLASSES, settings_schema
 from .const import (
     CONF_AREA,
+    CONF_CUSTOM_SCHEDULE,
+    CONF_DEFAULT_MASTER,
     CONF_HEATER,
+    CONF_SCHEDULE,
+    SCHEDULE_KEYS,
+    SIGNAL_SCHEDULE,
     CONF_MASTER,
     CONF_SENSOR,
     CONF_THERMOSTAT_REQUEST,
@@ -31,7 +37,8 @@ from .const import (
     DOMAIN,
     OPTIONAL_SENSOR_KEYS,
 )
-from .data import is_hub, thermostat_entries
+from .data import hub_entry, is_hub, thermostat_entries
+from .schedule import default_schedule, validate_schedule
 
 # Which entities may be chosen for each input: (domains, required device class).
 INPUT_FILTERS: dict[str, tuple[tuple[str, ...], str | None]] = {
@@ -52,6 +59,7 @@ def async_register_api(hass: HomeAssistant) -> None:
     hass.http.register_view(ThermostatStateView(hass))
     hass.http.register_view(ThermostatsView(hass))
     hass.http.register_view(ThermostatDetailView(hass))
+    hass.http.register_view(SettingsView(hass))
 
 
 class _BadRequest(Exception):
@@ -142,6 +150,23 @@ class _ThermostatView(HomeAssistantView):
                 )
         return options
 
+    @staticmethod
+    def _validate_schedule_options(raw: dict[str, Any]) -> dict[str, Any]:
+        """Validate a thermostat's own schedule and whether it is used."""
+        out: dict[str, Any] = {}
+        if raw.get(CONF_SCHEDULE) is not None:
+            try:
+                out[CONF_SCHEDULE] = validate_schedule(raw[CONF_SCHEDULE])
+            except ValueError as err:
+                raise _BadRequest(str(err)) from err
+        custom = raw.get(CONF_CUSTOM_SCHEDULE, False)
+        if not isinstance(custom, bool):
+            raise _BadRequest("'custom_schedule' must be true or false")
+        if custom and CONF_SCHEDULE not in out:
+            raise _BadRequest("A custom schedule needs a schedule")
+        out[CONF_CUSTOM_SCHEDULE] = custom
+        return out
+
     def _bad(self, err: _BadRequest) -> web.Response:
         return self.json_message(str(err), HTTPStatus.BAD_REQUEST)
 
@@ -204,8 +229,19 @@ class ThermostatStateView(_ThermostatView):
             ),
             key=lambda a: a["name"].lower(),
         )
+        hub = hub_entry(self.hass)
+        options = hub.options if hub else {}
+        settings = {
+            CONF_DEFAULT_MASTER: options.get(CONF_DEFAULT_MASTER),
+            CONF_SCHEDULE: options.get(CONF_SCHEDULE) or default_schedule(),
+        }
         return self.json(
-            {"thermostats": thermostats, "candidates": candidates, "areas": areas}
+            {
+                "thermostats": thermostats,
+                "candidates": candidates,
+                "areas": areas,
+                "settings": settings,
+            }
         )
 
 
@@ -263,9 +299,11 @@ class ThermostatDetailView(_ThermostatView):
                 raw = body["options"]
                 if not isinstance(raw, dict):
                     raise _BadRequest("'options' must be an object")
-                options = self._validate_options(
-                    {**entry.options, **raw}, exclude_entry_id=entry.entry_id
-                )
+                merged = {**entry.options, **raw}
+                # The schedule options are not part of the settings schema.
+                schedule_options = {k: merged.pop(k) for k in SCHEDULE_KEYS if k in merged}
+                options = self._validate_options(merged, exclude_entry_id=entry.entry_id)
+                options.update(self._validate_schedule_options(schedule_options))
         except _BadRequest as bad:
             return self._bad(bad)
 
@@ -298,4 +336,47 @@ class ThermostatDetailView(_ThermostatView):
         except _BadRequest as bad:
             return self._bad(bad)
         await self.hass.config_entries.async_remove(entry.entry_id)
+        return self.json({"ok": True})
+
+
+class SettingsView(_ThermostatView):
+    """Change the integration-wide settings, kept in the hub entry's options."""
+
+    url = "/api/magnolia_thermostat/settings"
+    name = "api:magnolia_thermostat:settings"
+
+    async def patch(self, request: web.Request) -> web.Response:
+        if (err := self._admin_error(request)) is not None:
+            return err
+        try:
+            hub = hub_entry(self.hass)
+            if hub is None:
+                raise _BadRequest("The Thermostats panel hub is not set up")
+            body = await self._read_body(request)
+            options = dict(hub.options)
+            if CONF_DEFAULT_MASTER in body:
+                value = body[CONF_DEFAULT_MASTER]
+                if value in (None, ""):
+                    options.pop(CONF_DEFAULT_MASTER, None)
+                else:
+                    if not isinstance(value, str) or value.split(".", 1)[0] != "input_boolean":
+                        raise _BadRequest(f"{value} must be an input_boolean entity")
+                    if self.hass.states.get(value) is None:
+                        raise _BadRequest(f"{value} does not exist")
+                    options[CONF_DEFAULT_MASTER] = value
+            if CONF_SCHEDULE in body:
+                try:
+                    options[CONF_SCHEDULE] = validate_schedule(body[CONF_SCHEDULE])
+                except ValueError as err:
+                    raise _BadRequest(str(err)) from err
+        except _BadRequest as bad:
+            return self._bad(bad)
+
+        # The hub has no update listener, so this never reloads anything.
+        if options != dict(hub.options):
+            schedule_changed = options.get(CONF_SCHEDULE) != hub.options.get(CONF_SCHEDULE)
+            self.hass.config_entries.async_update_entry(hub, options=options)
+            if schedule_changed:
+                # Thermostats on the global schedule apply it at once.
+                async_dispatcher_send(self.hass, SIGNAL_SCHEDULE)
         return self.json({"ok": True})

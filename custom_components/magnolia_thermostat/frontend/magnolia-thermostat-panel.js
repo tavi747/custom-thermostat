@@ -71,6 +71,9 @@ select.in{appearance:none;-webkit-appearance:none;padding-right:40px;background-
 .brand .iconbtn{margin-left:-8px}
 .mark{width:32px;height:32px;border-radius:10px;background:var(--ct-heat);color:#fff;display:grid;place-items:center}
 .mark .i{width:18px;height:18px}
+.brand .settings{margin:0 -8px 0 auto;color:var(--text2)}
+.brand .settings:hover{color:var(--text)}
+.brand .settings[aria-current="true"]{background:var(--ct-soft2);color:var(--accent)}
 .brand h1{margin:0;font-size:20px;line-height:1.2;letter-spacing:-.02em;font-weight:700}
 .brand small{display:block;margin-top:2px;color:var(--text2);font-size:12.5px;font-weight:500;letter-spacing:0}
 .search{position:relative}
@@ -189,6 +192,174 @@ select.in{appearance:none;-webkit-appearance:none;padding-right:40px;background-
 #wrap[data-wide="1"] .sheet h2{padding-top:22px}
 #wrap[data-wide="1"] .toast{bottom:28px}
 @keyframes pop{from{opacity:0;transform:translate(-50%,-48%) scale(.97)}to{opacity:1;transform:translate(-50%,-50%)}}
+
+/* ---------- Override switch, schedule line, custom schedule checkbox ---------- */
+.ovline{grid-column:1/-1;display:flex;align-items:center;gap:12px 16px;flex-wrap:wrap;padding-top:12px;border-top:1px solid var(--line)}
+.ovsw{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 14px 0 8px;border-radius:999px;border:1px solid var(--line);background:var(--ct-field);font-weight:600;font-size:15px}
+.ovsw .knob{position:relative;width:40px;height:24px;border-radius:12px;background:var(--line);flex:none;transition:background .15s}
+.ovsw .knob::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .15s}
+.ovsw[aria-checked="true"]{border-color:var(--ct-warn);color:var(--ct-warn-text)}
+.ovsw[aria-checked="true"] .knob{background:var(--ct-warn)}
+.ovsw[aria-checked="true"] .knob::after{transform:translateX(16px)}
+.ovsw[disabled]{opacity:.5;cursor:not-allowed}
+.schnow{display:inline-flex;align-items:center;gap:8px;font-size:14.5px;color:var(--text2);min-width:0}
+.schnow i{width:12px;height:12px;border-radius:50%;flex:none}
+.schnow b{color:var(--text)}
+.stepper.locked,.seg.locked{opacity:.5}
+.stepper.locked .iconbtn,.seg.locked button{cursor:not-allowed}
+.cbrow{display:flex;align-items:center;gap:14px;cursor:pointer}
+.cbrow input{width:22px;height:22px;margin:0;flex:none;accent-color:var(--accent);cursor:pointer}
+
+/* ---------- Schedule editor ---------- */
+.dwrap.wide{max-width:1440px}
+.sch{container-type:inline-size}
+.sch .grow{flex:1;min-width:0}
+.sch .btn.sm,.schp .btn.sm{min-height:36px;padding:0 12px;font-size:14px;border-radius:999px}
+.sch .btn .car{font-size:10px;opacity:.7}
+.sch .sechead .rsub{flex:1;min-width:0}
+.sch .hint{margin-top:10px}
+.sch .fold{display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:4px 8px 4px 4px;margin:-4px 0 -4px -4px;border-radius:8px;color:inherit}
+.sch .fold:hover{background:var(--ct-soft)}
+.sch .chev{display:inline-block;font-size:12px;color:var(--text2);transition:transform .15s}
+.sch .fold[aria-expanded="false"] .chev{transform:rotate(-90deg)}
+.sch #sch-tcard.closed,.sch #sch-ocard.closed{padding:10px 12px}
+.sch .tsum{display:flex;flex-wrap:wrap;gap:8px;width:100%;background:none;border:0;padding:0;text-align:left}
+.sch .tsum span{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:999px;padding:5px 12px 5px 9px;font-size:14px;white-space:nowrap}
+.sch .tsum small{color:var(--text2);font:13px var(--mono)}
+.sch .tsum:hover span{border-color:var(--text2)}
+:is(.sch,.schp) .sdot{width:12px;height:12px;border-radius:50%;display:inline-block;flex:none;background:var(--c)}
+.sch .modes{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.sch .smode{border:1px solid var(--line);border-radius:12px;padding:10px 12px;border-top:4px solid var(--c);min-width:0}
+.sch .mtop{display:flex;align-items:center;gap:8px;font-weight:600}
+.sch .mtop .nm{font-weight:600;background:none;border:1px solid transparent;border-radius:6px;padding:2px 4px;margin-left:-5px;width:100%;min-width:0}
+.sch .mtop .nm:hover,.sch .mtop .nm:focus{border-color:var(--line);background:var(--ct-field)}
+.sch input[type=color]{width:30px;height:24px;border:1px solid var(--line);border-radius:6px;padding:0;background:none;flex:none;cursor:pointer}
+:is(.sch,.schp) .mdel{flex:none;width:30px;height:30px;border-radius:50%;border:0;background:none;color:var(--text2);font-size:18px;line-height:1}
+:is(.sch,.schp) .mdel:hover{background:var(--ct-soft);color:var(--text)}
+.sch .step{display:flex;align-items:center;gap:6px;margin-top:8px}
+.sch .step button{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:var(--ct-field);font-size:18px;flex:none}
+.sch .step b{font:600 17px var(--mono);min-width:62px;text-align:center;white-space:nowrap}
+.sch .notemp{margin-top:8px;color:var(--text2);height:32px;display:flex;align-items:center}
+.sch .sw{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.sch .sw button{width:20px;height:20px;border-radius:50%;border:2px solid transparent;padding:0}
+.sch .sw button[aria-pressed="true"]{border-color:var(--text)}
+.sch .addmode{border:1.5px dashed var(--line);border-radius:12px;background:none;color:var(--accent);font-weight:600;min-height:110px}
+.sch .addmode:hover{border-color:var(--accent)}
+.sch .week{display:grid;grid-template-columns:max-content max-content max-content minmax(0,1fr);column-gap:10px;align-items:center}
+.sch .scale{grid-column:4;position:sticky;top:0;z-index:4;background:var(--surface);height:30px;margin-bottom:4px}
+.sch .scale span{position:absolute;bottom:8px;transform:translateX(-50%);font:12px var(--mono);color:var(--text2);white-space:nowrap}
+.sch .scale span.f{transform:none}
+.sch .scale span.l{transform:translateX(-100%)}
+.sch .scale i{position:absolute;bottom:0;width:1px;height:6px;background:var(--text2);opacity:.6}
+.sch .scale i.maj{height:9px;opacity:1}
+.sch .scale .s2{display:none}
+.sch .day{display:contents}
+.sch .sdn{padding:6px 4px;min-width:0}
+.sch .sdn b{display:block;font-size:16px}
+.sch .sdn small{color:var(--text2);font-size:12px;white-space:nowrap}
+.sch .day.today .sdn b{color:var(--accent)}
+.sch .tl{position:relative;margin-block:7px;min-width:0}
+.sch .bar{position:relative;height:46px;border-radius:10px;overflow:hidden;background:var(--ct-field);touch-action:pan-y}
+.sch .bar::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:repeating-linear-gradient(90deg,transparent 0 calc(100%/8 - 1px),rgba(0,0,0,.16) calc(100%/8 - 1px) calc(100%/8))}
+.sch .sg{position:absolute;top:0;bottom:0;background:var(--c);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;border:0;padding:0 4px;overflow:hidden;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.35);user-select:none;-webkit-user-select:none}
+.sch .sg:hover{filter:brightness(1.08)}
+.sch .sg.sel{box-shadow:inset 0 0 0 3px var(--text)}
+.sch .sg span{position:relative;z-index:2}
+.sch .sg span.hide{visibility:hidden}
+.sch .hdl{position:absolute;top:-4px;width:12px;height:54px;margin-left:-6px;border-radius:6px;background:var(--surface);border:2px solid var(--text);cursor:ew-resize;z-index:3;touch-action:none;padding:0}
+.sch .hdl::before{content:"";position:absolute;inset:-4px -10px}
+.sch .hdl.drag{background:var(--accent);border-color:var(--accent)}
+.sch .hdl.drag,.sch .hdl:hover,.sch .hdl:focus-visible{z-index:5}
+.sch .tip{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:var(--text);color:var(--surface);font:600 12px var(--mono);padding:2px 7px;border-radius:5px;white-space:nowrap;pointer-events:none;z-index:6}
+.sch .hdl .tip{display:none}
+.sch .hdl.drag .tip,.sch .hdl:focus-visible .tip,.sch .hdl:hover .tip{display:block}
+.sch .hov{position:absolute;top:-3px;height:52px;width:0;border-left:1.5px dashed var(--text);z-index:5;pointer-events:none}
+.sch .now{position:absolute;top:-3px;height:52px;width:2px;background:var(--text);z-index:2;pointer-events:none}
+.sch .day.flash .bar{animation:schflash .9s}
+@keyframes schflash{0%{box-shadow:0 0 0 3px var(--accent)}100%{box-shadow:0 0 0 3px transparent}}
+.sch .ovgrid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(260px,1fr);gap:20px;align-items:start}
+.sch .calnav{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.sch .ib{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--ct-field);font-size:18px;line-height:1}
+.sch .ib:hover{border-color:var(--text2)}
+.sch .segc{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--ct-field);gap:2px}
+.sch .segc span{font-size:12px;color:var(--text2);padding:0 6px 0 8px}
+.sch .segc button{font-size:13px;background:none;border:0;border-radius:999px;padding:5px 12px;min-height:30px}
+.sch .segc button:hover{background:var(--surface)}
+.sch .segc button[aria-pressed="true"]{background:var(--accent);color:var(--ct-on-accent);font-weight:600}
+.sch .cals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.sch .mon h4{margin:0 0 6px;font-size:15px;font-weight:600}
+.sch .cg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.sch .cg .wd{font-size:11px;color:var(--text2);padding:4px 0;background:none;border:0;border-radius:6px}
+.sch .cg .wd:hover{background:var(--ct-soft);color:var(--text)}
+.sch .cd{position:relative;height:46px;border:1px solid transparent;border-radius:8px;background:var(--ct-field);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0 4px;min-width:0}
+.sch .cd b{font-size:14px;font-weight:500;line-height:1}
+.sch .cd .cs{display:flex;width:80%;height:4px;border-radius:2px;overflow:hidden}
+.sch .cd .cs i{display:block;height:100%}
+.sch .cd:hover{border-color:var(--text2)}
+.sch .cd:disabled{opacity:.35;cursor:default}
+.sch .cd:disabled:hover{border-color:transparent}
+.sch .cd.today b{color:var(--accent);font-weight:700}
+.sch .cd.ov{background:color-mix(in srgb,var(--accent) 16%,var(--ct-field))}
+.sch .cd.ov::after{content:"";position:absolute;top:4px;right:4px;width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.sch .cd.insel{background:color-mix(in srgb,var(--accent) 32%,var(--ct-field));border-color:color-mix(in srgb,var(--accent) 55%,transparent)}
+.sch .cd.selend{background:var(--accent);border-color:var(--accent);color:var(--ct-on-accent)}
+.sch .cd.selend b{color:inherit}
+.sch .ovpanel{border:1px solid var(--line);border-radius:12px;padding:14px}
+.sch .ovpanel h4{margin:0;font-size:17px;line-height:1.3}
+.sch .ovpanel .meta{color:var(--text2);font-size:13px;margin:2px 0 12px}
+.sch .ovpanel .lbl{font-size:12px;font-weight:600;color:var(--text2);margin:12px 0 4px}
+.sch .ovwarn{font-size:13px;background:color-mix(in srgb,var(--ct-warn) 18%,transparent);border-radius:8px;padding:8px 10px;margin-bottom:6px}
+.sch .ovwarn button{font-size:13px;color:var(--accent);background:none;border:0;padding:0;text-decoration:underline}
+.sch .plist .mi[aria-checked="true"]{background:var(--ct-soft)}
+.sch .ovact{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.sch .ovempty{color:var(--text2);margin:6px 0 0;font-size:14.5px}
+.sch .ovlist{list-style:none;margin:18px 0 0;padding:0}
+.sch .ovlist h4{font-size:13px;font-weight:600;color:var(--text2);margin:0 0 6px}
+.sch .ovrow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;border-top:1px solid var(--line)}
+.sch .ovrow.on{background:var(--ct-soft)}
+.sch .ovrow.past{opacity:.55}
+.sch .ovmain{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;background:none;border:0;padding:10px 6px;text-align:left;border-radius:8px;min-width:0}
+.sch .ovmain:hover{background:var(--ct-soft)}
+.sch .ovmain .dt{font-weight:600}
+.sch .ovmain small{display:block;color:var(--text2);font-size:13px}
+.sch .ovmain .pf{display:flex;align-items:center;gap:8px;font-size:14px;white-space:nowrap}
+:is(.sch,.schp) .mini{display:flex;height:8px;width:72px;border-radius:4px;overflow:hidden;margin-left:auto;flex:none}
+:is(.sch,.schp) .mini i{display:block;height:100%}
+.sch .ovmain .pf .mini{margin-left:0}
+:is(.sch,.schp) .mi{display:flex;align-items:center;gap:10px;width:100%;font-size:14px;background:none;border:0;border-radius:8px;padding:9px 10px;text-align:left;min-height:40px}
+:is(.sch,.schp) .mi:hover{background:var(--ct-soft)}
+:is(.sch,.schp) .mi .ck{width:16px;color:var(--accent);font-weight:700}
+.schp{font:15px/1.45 var(--sans);color:var(--text)}
+.schp.pop{position:fixed;z-index:150;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--ct-shadow);padding:6px;min-width:250px;max-width:calc(100vw - 24px);max-height:calc(100vh - 16px);overflow-y:auto}
+.schp h5{font-size:12px;font-weight:600;color:var(--text2);margin:6px 10px 4px}
+.schp .mi .t{margin-left:auto;font-family:var(--mono);color:var(--text2);font-size:13px}
+.schp .mi.add{color:var(--accent)}
+.schp .mi:disabled{opacity:.4;cursor:default}
+.schp .sep{height:1px;background:var(--line);margin:6px 4px}
+.schp .pnote{color:var(--text2);font-size:13px;margin:4px 10px 8px}
+.schp .chk{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;cursor:pointer;min-height:40px}
+.schp .chk:hover{background:var(--ct-soft)}
+.schp .chk input{width:18px;height:18px;accent-color:var(--accent);margin:0}
+.schp .chk.dis{opacity:.45;cursor:default}
+.schp .quick{display:flex;gap:6px;padding:4px 8px 8px;flex-wrap:wrap}
+.schp .quick button{font-size:12px;color:var(--accent);background:none;border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+.schp .pfoot{display:flex;gap:8px;justify-content:flex-end;align-items:center;padding:8px 6px 4px;border-top:1px solid var(--line);margin-top:4px}
+.schp .pfoot small{color:var(--text2);margin-right:auto;font-size:12px}
+.schp .pform{display:flex;gap:6px;padding:4px 6px 6px}
+.schp .in{min-height:40px;padding:8px 10px;border-radius:8px}
+.schp .nf{display:grid;grid-template-columns:minmax(0,1fr) 84px 40px;gap:6px;padding:4px 6px}
+.schp .nf input[type=color]{width:40px;height:40px;border:1px solid var(--line);border-radius:8px;padding:0;background:none}
+.schp .nf .btn{grid-column:1/-1}
+.schp.schtoast{position:fixed;z-index:200;left:50%;transform:translateX(-50%);bottom:calc(96px + var(--sb));display:flex;align-items:center;gap:8px;padding:6px 6px 6px 16px;border-radius:14px;background:var(--text);color:var(--bg);font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.3);max-width:calc(100vw - 32px)}
+.schp.schtoast .btn{color:var(--bg)}
+@container (max-width:900px){.sch .ovgrid{grid-template-columns:minmax(0,1fr)}}
+@container (max-width:720px){
+  .sch .week{grid-template-columns:minmax(0,1fr) max-content max-content}
+  .sch .scale{grid-column:1/-1}.sch .scale .s1{display:none}.sch .scale .s2{display:block}
+  .sch .sdn{padding:12px 2px 4px}.sch .tl{grid-column:1/-1;margin-bottom:10px}
+  .sch .cals{grid-template-columns:minmax(0,1fr)}.sch .cals .mon+.mon{display:none}
+}
+@container (max-width:480px){.sch .step{gap:2px}.sch .step b{font-size:15px;min-width:0;flex:1}.sch .step button{width:30px;height:30px}.sch .ovmain{grid-template-columns:minmax(0,1fr)}}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important}
 }`;
@@ -204,6 +375,7 @@ const PANEL_HTML = `
           <button class="iconbtn" id="menuBtn" data-act="menu" aria-label="Open sidebar" hidden><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
           <div class="mark"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z"/></svg></div>
           <h1>Thermostats<small>Magnolia Thermostat</small></h1>
+          <button class="iconbtn settings" id="settingsBtn" data-act="settings" aria-label="Settings" title="Settings"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
         </div>
         <div class="search">
           <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>
@@ -215,7 +387,7 @@ const PANEL_HTML = `
       <div class="rfoot"><button class="btn tonal" data-act="new">
         <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New thermostat</button></div>
     </section>
-    <section class="screen" id="detailScreen" aria-label="Thermostat detail">
+    <section class="screen" id="detailScreen" aria-label="Details">
       <header class="dhead" id="dhead"></header>
       <div class="scroll" id="dscroll"><div class="dwrap" id="dbody"></div></div>
     </section>
@@ -275,11 +447,11 @@ const P = {
 };
 
 /* ---------- state ---------- */
-const S = { data:null, loading:true, loadErr:null, sel:null, screen:"list", q:"", error:null, busy:false, draft:null, sheet:null, pending:{} };
+const S = { data:null, loading:true, loadErr:null, sel:null, view:"thermo", sdraft:null, screen:"list", q:"", error:null, busy:false, draft:null, sheet:null, pending:{} };
 const hass = () => host._hass;
 const st = id => (id && hass()?.states?.[id]) || null;
 const thermo = id => S.data?.thermostats.find(t => t.entry_id === id) || null;
-const cur = () => thermo(S.sel);
+const cur = () => S.view === "thermo" ? thermo(S.sel) : null;
 const areaName = id => S.data?.areas.find(a => a.area_id === id)?.name || "";
 const candidates = key => S.data?.candidates?.[key] || [];
 const isCandidate = (key, eid) => candidates(key).some(c => c.entity_id === eid);
@@ -316,7 +488,8 @@ function liveInput(eid){
 /* ---------- draft (unsaved edits of the selected thermostat) ---------- */
 function newDraft(t){
   const text = {}; for (const i of INPUTS) text[i.key] = t.options[i.key] || "";
-  return { id:t.entry_id, name:t.title, area_id:t.area_id || "", options:{ ...t.options }, text };
+  return { id:t.entry_id, name:t.title, area_id:t.area_id || "", options:{ ...t.options }, text,
+    custom: !!t.options.custom_schedule, schedule: t.options.schedule ? clone(t.options.schedule) : null };
 }
 // Required inputs need a valid entity; optional ones may also be left empty.
 function inputError(i, value){
@@ -339,9 +512,488 @@ function draftChanges(d, t){
   // "" clears an optional input.
   for (const i of INPUTS) { const v = (d.text[i.key] || "").trim(); if (v !== (t.options[i.key] || "")) opts[i.key] = v; }
   for (const k of Object.keys(PARAMS)) { const v = num(d.options[k]); if (v !== num(t.options[k])) opts[k] = v; }
+  if (d.custom !== !!t.options.custom_schedule) opts.custom_schedule = d.custom;
+  if (d.schedule && canon(d.schedule) !== canon(t.options.schedule ?? null)) opts.schedule = d.schedule;
   if (Object.keys(opts).length) body.options = opts;
   return body;
 }
+
+/* ---------- settings (integration-wide defaults) ---------- */
+const MASTER = INPUTS.find(i => i.key === "master_entity");
+const settings = () => S.data?.settings || {};
+const clone = o => JSON.parse(JSON.stringify(o));
+// JSON with sorted keys, so a draft and the saved schedule compare equal whatever their key order.
+const canon = v => JSON.stringify(v, (k, x) => x && typeof x === "object" && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map(key => [key, x[key]])) : x);
+function newSettingsDraft(){ return { master: settings().default_master_entity || "", schedule: settings().schedule ? clone(settings().schedule) : null }; }
+function settingsError(d){ const v = d.master.trim(); return !v || isCandidate("master_entity", v) ? null : "Not a valid entity for this input."; }
+function settingsChanges(d){
+  const v = d.master.trim(), out = {};
+  if (v !== (settings().default_master_entity || "")) out.default_master_entity = v || null;
+  if (d.schedule && canon(d.schedule) !== canon(settings().schedule)) out.schedule = d.schedule;
+  return out;
+}
+
+/* ---------- schedule editor ---------- */
+// Edits a schedule in place: temperatures, the week, day profiles and dated overrides. On the
+// Settings screen that is the global schedule (S.sdraft.schedule); on a thermostat with
+// "Custom schedule" on, its own (S.draft.schedule). Each screen's save bar saves it. Its
+// buttons use data-sa (not data-act) and its popovers live in #wrap, outside the sliding screens.
+const SCH_DAYS = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+const SCH_SWATCH = ["#F0883E","#E5534B","#D4A72C","#57AB5A","#2BA89A","#3D9BE9","#6E7BDB","#A371F7","#DB61A2","#9AA0A6"];
+const SCH_FIXED = ["active","sleep","away","off"];
+const sch = (() => {
+  const U = { sel:null, pop:null, popA:null, popX:null, undo:null, undoT:0, drag:null, clickT:0, justDragged:false, folded:false, ovFolded:false,
+    tapMode:"day", pick:new Set(), anchor:null, calY:null, calM:0, ovP:0, ovLabel:"", el:null };
+  try {
+    U.folded = localStorage.getItem("magnolia_thermostat.temps_folded") === "1";
+    U.ovFolded = localStorage.getItem("magnolia_thermostat.overrides_folded") === "1";
+  } catch (_) { /* private mode */ }
+  const draftOf = () => S.view === "settings" ? S.sdraft : S.draft;
+  const sc = () => draftOf()?.schedule;
+  const saveUi = () => S.view === "settings" ? updateSettingsUi() : updateDraftUi();
+  const hm = m => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
+  const snap = m => Math.round(m / 15) * 15;
+  const ends = (segs, i) => i + 1 < segs.length ? segs[i + 1].s : 1440;
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const merge = segs => segs.filter((g, i) => i === 0 || g.m !== segs[i - 1].m);
+  const modeOf = id => sc().modes[id] || { name:"?", temp:null, color:"#888888" };
+  const tTxt = m => m.temp == null ? "no heating" : m.temp.toFixed(1) + " °C";
+  const label = m => esc(m.name) + (m.temp == null ? "" : " " + m.temp + "°");
+  const profOf = d => { const p = sc().profiles.find(p => same(p.segs, sc().days[d])); return p ? p.name : "Custom"; };
+  const minAt = (bar, x) => { const r = bar.getBoundingClientRect(); return Math.max(0, Math.min(1440, (x - r.left) / r.width * 1440)); };
+  const unusedColor = () => SCH_SWATCH.find(c => !Object.values(sc().modes).some(m => m.color.toLowerCase() === c.toLowerCase())) || SCH_SWATCH[0];
+  const pct = m => m / 14.4;
+  const mini = segs => `<span class="mini">${segs.map((g, i) => `<i style="width:${pct(ends(segs, i) - g.s)}%;background:${modeOf(g.m).color}"></i>`).join("")}</span>`;
+  // Dates are whole day numbers (days since 1970-01-01), so ranges are plain integers.
+  const DN = (y, m, d) => Date.UTC(y, m, d) / 864e5;
+  const dnDate = n => new Date(n * 864e5);
+  const dnKey = n => dnDate(n).toISOString().slice(0, 10);
+  const keyDn = k => { const [y, m, d] = k.split("-").map(Number); return DN(y, m - 1, d); };
+  const wdOf = n => (dnDate(n).getUTCDay() + 6) % 7;
+  const today = () => { const t = new Date(); return DN(t.getFullYear(), t.getMonth(), t.getDate()); };
+  const nowMin = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
+  const fmtD = (n, o = { weekday:"short", day:"numeric", month:"short" }) => dnDate(n).toLocaleDateString(undefined, { ...o, timeZone:"UTC" });
+  const rangeTxt = (a, b) => a === b ? fmtD(a) : `${fmtD(a)} – ${fmtD(b)}`;
+  const nDays = (a, b) => `${b - a + 1} day${b > a ? "s" : ""}`;
+  const ovName = o => o.label || sc().profiles[o.p]?.name || "Override";
+
+  function edit(){ renderAll(); saveUi(); }
+  function snapshot(){ U.undo = clone(sc()); }
+
+  /* --- markup --- */
+  function html(){
+    const scope = S.view === "settings" ? "one plan for all thermostats without a custom schedule" : "this thermostat only";
+    const tap =["day","range","several"].map(m => `<button data-sa="cal-mode" data-m="${m}" aria-pressed="false">${m[0].toUpperCase() + m.slice(1)}</button>`).join("");
+    return `<div class="sch" id="sch">
+    <div class="sechead"><button class="fold" id="sch-tfold" data-sa="fold" aria-controls="sch-tbody"><span class="chev" aria-hidden="true">▾</span><h3>Temperatures</h3></button><span class="rsub" id="sch-tsub"></span></div>
+    <div class="card" id="sch-tcard"><button class="tsum" id="sch-tsum" data-sa="fold" aria-label="Show temperatures"></button><div id="sch-tbody"><div class="modes" id="sch-modes"></div></div></div>
+    <div class="sechead"><h3>Week schedule</h3><span class="rsub">${scope}</span></div>
+    <div class="card"><div class="week" id="sch-week"></div>
+      <p class="hint">Drag a handle to move a switch time in 15-minute steps (arrow keys work too). Click a period to change its temperature; double-click it to split it where you clicked.</p></div>
+    <div class="sechead"><button class="fold" id="sch-ofold" data-sa="ovfold" aria-controls="sch-obody"><span class="chev" aria-hidden="true">▾</span><h3>Overrides</h3></button><span class="rsub" id="sch-osub"></span></div>
+    <div class="card" id="sch-ocard"><button class="tsum" id="sch-osum" data-sa="ovfold" aria-label="Show overrides"></button><div id="sch-obody">
+      <div class="ovgrid"><div>
+        <div class="calnav"><div class="segc" role="group" aria-label="What a tap selects"><span>Tap</span>${tap}</div><span class="grow"></span>
+          <button class="ib" data-sa="cal-prev" aria-label="Previous month">‹</button><button class="btn sm" data-sa="cal-today">Today</button><button class="ib" data-sa="cal-next" aria-label="Next month">›</button></div>
+        <div class="cals" id="sch-cals"></div>
+        <p class="hint">Click picks one day. Shift-click picks a range, or stretches the selected range to the day you click. Ctrl-click (⌘ on Mac) adds or removes single days; on touch screens use the Tap switch. A weekday heading picks every such day in that month.</p>
+      </div><div class="ovpanel" id="sch-ovpanel" aria-live="polite"></div></div>
+      <ul class="ovlist" id="sch-ovlist"></ul>
+    </div></div></div>`;
+  }
+  function renderModes(){
+    const modes = sc().modes, n = Object.keys(modes).length;
+    $("#sch-modes").innerHTML = Object.entries(modes).map(([k, m]) => {
+      const fixed = SCH_FIXED.includes(k);
+      return `<div class="smode" style="--c:${m.color}">
+      <div class="mtop"><span class="sdot"></span>${fixed ? `<span class="grow">${esc(m.name)}</span>` : `<input class="nm" id="sch-nm-${k}" data-sx="name" data-k="${k}" value="${esc(m.name)}" maxlength="40" aria-label="Temperature name">`}<input type="color" value="${m.color}" data-sx="color" data-k="${k}" aria-label="${esc(m.name)} color">${fixed ? "" : `<button class="mdel" data-sa="delmode" data-k="${k}" aria-label="Delete ${esc(m.name)}" title="Delete">×</button>`}</div>
+      ${m.temp == null ? `<div class="notemp">No heating</div>` : `<div class="step"><button data-sa="temp" data-k="${k}" data-d="-0.5" aria-label="Lower ${esc(m.name)}">−</button><b>${m.temp.toFixed(1)} °C</b><button data-sa="temp" data-k="${k}" data-d="0.5" aria-label="Raise ${esc(m.name)}">+</button></div>`}
+      <div class="sw">${SCH_SWATCH.map(c => `<button style="background:${c}" data-sa="color" data-k="${k}" data-v="${c}" aria-pressed="${c.toLowerCase() === m.color.toLowerCase()}" aria-label="Color ${c}"></button>`).join("")}</div></div>`;
+    }).join("") + (n < 20 ? `<button class="addmode" data-sa="addmode">+ Add temperature</button>` : "");
+    $("#sch-tsum").innerHTML = Object.values(modes).map(m => `<span><i class="sdot" style="--c:${m.color}"></i>${esc(m.name)}<small>${m.temp == null ? "off" : m.temp.toFixed(1) + "°"}</small></span>`).join("");
+  }
+  function setFold(v){
+    U.folded = v;
+    $("#sch-tfold").setAttribute("aria-expanded", String(!v));
+    $("#sch-tbody").hidden = v; $("#sch-tsum").hidden = !v; $("#sch-tcard").classList.toggle("closed", v);
+    $("#sch-tsub").textContent = v ? `${Object.keys(sc().modes).length} temperatures` : "each one has its own color in the schedule";
+    try { localStorage.setItem("magnolia_thermostat.temps_folded", v ? "1" : "0"); } catch (_) { /* private mode */ }
+  }
+  // Folded, the Overrides card shows only the overrides that are active now or still to come.
+  function setOvFold(v){
+    U.ovFolded = v;
+    $("#sch-ofold").setAttribute("aria-expanded", String(!v));
+    $("#sch-obody").hidden = v; $("#sch-osum").hidden = !v; $("#sch-ocard").classList.toggle("closed", v);
+    const n = sc().overrides.length;
+    $("#sch-osub").textContent = v ? (n ? `${n} override${n > 1 ? "s" : ""}` : "none") : "dates that follow another profile instead of the week";
+    try { localStorage.setItem("magnolia_thermostat.overrides_folded", v ? "1" : "0"); } catch (_) { /* private mode */ }
+  }
+  function scaleHtml(){
+    let h = "";
+    const lab = (x, c) => `<span class="${c}${x === 0 ? " f" : x === 24 ? " l" : ""}" style="left:${x / 24 * 100}%">${String(x).padStart(2, "0")}</span>`;
+    for (let x = 0; x <= 24; x += 2) h += lab(x, "s1");
+    for (let x = 0; x <= 24; x += 6) h += lab(x, "s2");
+    for (let x = 0; x <= 24; x++) h += `<i class="${x % 6 ? "" : "maj"}" style="left:calc(${x / 24 * 100}% - ${x === 24 ? 1 : 0}px)"></i>`;
+    return h;
+  }
+  function segHtml(d, i){
+    const segs = sc().days[d], g = segs[i], m = modeOf(g.m);
+    return `<button class="sg${U.sel && U.sel.d === d && U.sel.i === i ? " sel" : ""}" style="left:${pct(g.s)}%;width:${pct(ends(segs, i) - g.s)}%;--c:${m.color}" data-sa="seg" data-day="${d}" data-i="${i}" aria-label="${SCH_DAYS[d]} ${hm(g.s)} to ${hm(ends(segs, i))}, ${esc(m.name)}"><span data-full="${label(m)}">${label(m)}</span></button>`;
+  }
+  function renderWeek(){
+    const t = wdOf(today()), n = nowMin();
+    $("#sch-week").innerHTML = `<div class="scale" aria-hidden="true">${scaleHtml()}</div>` + SCH_DAYS.map((name, di) => {
+      const segs = sc().days[di];
+      return `<div class="day${di === t ? " today" : ""}" data-day="${di}">
+        <div class="sdn"><b>${name}</b><small>${esc(profOf(di))}</small></div>
+        <button class="btn sm" data-sa="profile" data-day="${di}" aria-haspopup="menu">Profile <span class="car">▼</span></button>
+        <button class="btn sm" data-sa="copy" data-day="${di}" aria-haspopup="dialog">Copy to <span class="car">▼</span></button>
+        <div class="tl" data-day="${di}"><div class="bar">${segs.map((g, i) => segHtml(di, i)).join("")}</div>
+          ${segs.slice(1).map((g, j) => `<button class="hdl" style="left:${pct(g.s)}%" data-day="${di}" data-i="${j + 1}" aria-label="${name} switch at ${hm(g.s)}"><span class="tip">${hm(g.s)}</span></button>`).join("")}
+          ${di === t ? `<div class="now" style="left:${pct(n)}%"></div>` : ""}
+          <div class="hov" hidden><span class="tip"></span></div>
+        </div></div>`;
+    }).join("");
+    fit();
+  }
+  function fitOne(s){
+    s.classList.remove("hide"); s.textContent = s.dataset.full;
+    const room = s.parentNode.clientWidth - 8;
+    if (s.scrollWidth > room) { s.textContent = s.textContent.split(" ")[0]; if (s.scrollWidth > room) s.classList.add("hide"); }
+  }
+  function fit(){ if (U.el) U.el.querySelectorAll(".sg span").forEach(fitOne); }
+
+  /* --- overrides --- */
+  const runs = () => { const r = []; for (const n of [...U.pick].sort((x, y) => x - y)) { const l = r[r.length - 1]; if (l && n === l[1] + 1) l[1] = n; else r.push([n, n]); } return r; };
+  const setRange = (a, b, add) => { const t = today(); if (!add) U.pick = new Set(); for (let n = Math.min(a, b); n <= Math.max(a, b); n++) if (n >= t) U.pick.add(n); };
+  const ovAt = n => sc().overrides.findIndex(o => keyDn(o.from) <= n && n <= keyDn(o.to));
+  const segsFor = n => { const k = ovAt(n); return k >= 0 ? sc().profiles[sc().overrides[k].p].segs : sc().days[wdOf(n)]; };
+  const strip = segs => segs.map((g, i) => `<i style="width:${pct(ends(segs, i) - g.s)}%;background:${modeOf(g.m).color}"></i>`).join("");
+  const exactOv = () => { const r = runs(); return r.length !== 1 ? -1 : sc().overrides.findIndex(o => keyDn(o.from) === r[0][0] && keyDn(o.to) === r[0][1]); };
+  const overlapping = () => sc().overrides.map((o, k) => ({ o, k })).filter(({ o }) => { const f = keyDn(o.from), t = keyDn(o.to); for (const n of U.pick) if (n >= f && n <= t) return true; return false; });
+  const short = n => fmtD(n, { day:"numeric", month:"short" });
+  const selTitle = () => { const r = runs(); return r.length === 1 ? rangeTxt(r[0][0], r[0][1]) : `${U.pick.size} days selected`; };
+  const selMeta = () => {
+    const r = runs(); if (r.length === 1) return nDays(r[0][0], r[0][1]);
+    const s = r.map(([a, b]) => a === b ? short(a) : `${short(a)}–${short(b)}`);
+    return (s.length > 6 ? s.slice(0, 6).join(", ") + ` and ${s.length - 6} more` : s.join(", ")) + ` · ${r.length} overrides`;
+  };
+  function monthHtml(y, m){
+    const first = DN(y, m, 1), len = DN(y, m + 1, 1) - first, lead = wdOf(first), t = today();
+    const mname = dnDate(first).toLocaleDateString(undefined, { month:"long", timeZone:"UTC" });
+    let h = `<div class="mon"><h4>${dnDate(first).toLocaleDateString(undefined, { month:"long", year:"numeric", timeZone:"UTC" })}</h4><div class="cg">`;
+    h += ["Mo","Tu","We","Th","Fr","Sa","Su"].map((w, i) => `<button class="wd" data-sa="cal-wd" data-w="${i}" data-first="${first}" data-len="${len}" title="Select every ${SCH_DAYS[i]} in ${mname}">${w}</button>`).join("") + "<span></span>".repeat(lead);
+    for (let n = first; n < first + len; n++) {
+      const k = ovAt(n), ins = U.pick.has(n), end = ins && (!U.pick.has(n - 1) || !U.pick.has(n + 1));
+      const cls = ["cd", n === t ? "today" : "", k >= 0 ? "ov" : "", ins ? "insel" : "", end ? "selend" : ""].join(" ");
+      h += `<button class="${cls}" data-sa="cal-day" data-n="${n}" ${n < t ? "disabled" : ""} aria-pressed="${ins}" aria-label="${fmtD(n, { weekday:"long", day:"numeric", month:"long" })}${k >= 0 ? ", override " + esc(ovName(sc().overrides[k])) : ""}"><b>${n - first + 1}</b><span class="cs">${strip(segsFor(n))}</span></button>`;
+    }
+    return h + "</div></div>";
+  }
+  function renderOv(){
+    const t = today();
+    if (U.calY == null) { U.calY = dnDate(t).getUTCFullYear(); U.calM = dnDate(t).getUTCMonth(); }
+    $("#sch-cals").innerHTML = monthHtml(U.calY, U.calM) + monthHtml(U.calM === 11 ? U.calY + 1 : U.calY, (U.calM + 1) % 12);
+    U.el.querySelectorAll(".segc button").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.m === U.tapMode)));
+    const P = sc().profiles; if (U.ovP >= P.length) U.ovP = 0;
+    const ex = exactOv(), ovl = overlapping().filter(x => x.k !== ex);
+    $("#sch-ovpanel").innerHTML = !U.pick.size
+      ? `<h4>Pick dates</h4><p class="ovempty">Choose a day, a range or several separate days in the calendar, then pick the profile those dates should follow.</p>`
+      : !P.length ? `<h4>${selTitle()}</h4><p class="ovempty">Save a day as a profile first (a day's Profile menu), then use it here.</p>`
+      : `<h4>${selTitle()}</h4><p class="meta">${selMeta()}${ex >= 0 ? " · existing override" : ""}</p>
+        ${ovl.length ? `<div class="ovwarn">Replaces the shared days of ${ovl.map(({ o, k }) => `<button data-sa="ov-sel" data-k="${k}">${esc(ovName(o))}</button>`).join(", ")}.</div>` : ""}
+        <div class="lbl" id="sch-pl">Follow profile</div>
+        <div class="plist" role="radiogroup" aria-labelledby="sch-pl">${P.map((p, pi) => `<button class="mi" role="radio" aria-checked="${pi === U.ovP}" data-sa="ov-pick" data-p="${pi}"><span class="ck">${pi === U.ovP ? "✓" : ""}</span>${esc(p.name)}${mini(p.segs)}</button>`).join("")}</div>
+        <div class="lbl"><label for="sch-ovlabel">Label (optional)</label></div>
+        <input class="in" id="sch-ovlabel" data-sx="ovlabel" placeholder="e.g. Holidays" value="${esc(U.ovLabel)}" maxlength="60" autocomplete="off">
+        <div class="ovact">${ex >= 0 ? `<button class="btn primary" data-sa="ov-add">Update override</button><button class="btn" data-sa="ov-del" data-k="${ex}">Remove</button>` : `<button class="btn primary" data-sa="ov-add">Add override</button>`}<button class="btn ghost" data-sa="ov-clear">Clear selection</button></div>`;
+    const O = sc().overrides;
+    $("#sch-ovlist").innerHTML = `<h4>${O.length ? `${O.length} override${O.length > 1 ? "s" : ""}` : "No overrides yet"}</h4>` + O.map((o, k) => {
+      const a = keyDn(o.from), b = keyDn(o.to), p = P[o.p];
+      const when = b < t ? "past" : a <= t ? "active now" : a - t === 1 ? "tomorrow" : `in ${a - t} days`;
+      return `<li class="ovrow${k === ex ? " on" : ""}${b < t ? " past" : ""}"><button class="ovmain" data-sa="ov-sel" data-k="${k}"><span><span class="dt">${rangeTxt(a, b)}</span><small>${o.label ? esc(o.label) + " · " : ""}${nDays(a, b)} · ${when}</small></span><span class="pf">${esc(p ? p.name : "?")}${p ? mini(p.segs) : ""}</span></button><button class="mdel" data-sa="ov-del" data-k="${k}" aria-label="Remove override ${rangeTxt(a, b)}" title="Remove">×</button></li>`;
+    }).join("");
+    const up = O.filter(o => keyDn(o.to) >= t), MAXSUM = 4;
+    $("#sch-osum").innerHTML = !up.length ? `<span>No upcoming overrides</span>`
+      : up.slice(0, MAXSUM).map(o => `<span>${rangeTxt(keyDn(o.from), keyDn(o.to))}<small>${esc(ovName(o))}</small></span>`).join("")
+        + (up.length > MAXSUM ? `<span>+${up.length - MAXSUM} more</span>` : "");
+  }
+  function setOverride(a, b, p, lbl){
+    const out = [];
+    for (const o of sc().overrides) {
+      const f = keyDn(o.from), t = keyDn(o.to);
+      if (t < a || f > b) { out.push(o); continue; }
+      if (f < a) out.push({ ...o, to:dnKey(a - 1) });
+      if (t > b) out.push({ ...o, from:dnKey(b + 1) });
+    }
+    out.push({ from:dnKey(a), to:dnKey(b), p, label:lbl });
+    sc().overrides = out.sort((x, y) => x.from < y.from ? -1 : 1);
+  }
+  function renderAll(){ if (!U.el || !sc()) return; renderModes(); renderWeek(); renderOv(); setFold(U.folded); setOvFold(U.ovFolded); }
+
+  /* --- popovers and undo toast (in #wrap, position:fixed) --- */
+  function closePop(keepSel){
+    const was = !!U.pop;
+    if (U.pop) { U.pop.remove(); U.pop = null; }
+    if (U.sel && !keepSel) { U.sel = null; U.el?.querySelectorAll(".sg.sel").forEach(x => x.classList.remove("sel")); }
+    return was;
+  }
+  function place(){
+    const r = U.popA.getBoundingClientRect(), w = U.pop.offsetWidth, h = U.pop.offsetHeight;
+    let x = U.popX ?? r.left, y = r.bottom + 6;
+    x = Math.max(12, Math.min(x, innerWidth - w - 12));
+    if (y + h > innerHeight - 8 && r.top - h - 6 > 8) y = r.top - h - 6;
+    U.pop.style.left = x + "px"; U.pop.style.top = Math.max(8, y) + "px";
+  }
+  function open(anchor, inner, lbl, x0){
+    if (U.pop) U.pop.remove();
+    U.pop = document.createElement("div"); U.pop.className = "schp pop"; U.pop.setAttribute("role", "dialog"); U.pop.setAttribute("aria-label", lbl);
+    U.pop.innerHTML = inner; $("#wrap").append(U.pop); U.popA = anchor; U.popX = x0; place();
+    (U.pop.querySelector("input:not([disabled]),button:not([disabled])") || U.pop).focus({ preventScroll:true });
+  }
+  function toastUndo(msg){
+    let el = $("#schToast");
+    if (!el) { el = document.createElement("div"); el.id = "schToast"; el.className = "schp schtoast"; el.setAttribute("role", "status"); $("#wrap").append(el); }
+    el.innerHTML = `<span>${esc(msg)}</span>${U.undo ? `<button class="btn ghost sm" data-sa="undo">Undo</button>` : ""}`;
+    clearTimeout(U.undoT); U.undoT = setTimeout(() => { el.remove(); U.undo = null; }, 6000);
+  }
+  function flash(ds){ ds.forEach(d => { const r = U.el.querySelector(`.day[data-day="${d}"]`); if (r) { r.classList.add("flash"); setTimeout(() => r.classList.remove("flash"), 900); } }); }
+
+  function segMenu(d, i, at, x0){
+    const segs = sc().days[d], g = segs[i], e = ends(segs, i);
+    const t = at == null ? g.s + snap((e - g.s) / 2) : snap(at);
+    U.sel = { d, i }; renderWeek();
+    const anchor = U.el.querySelector(`.sg[data-day="${d}"][data-i="${i}"]`);
+    open(anchor, `<h5>${SCH_DAYS[d]} · ${hm(g.s)} – ${hm(e)}</h5>
+      ${Object.entries(sc().modes).map(([k, m]) => `<button class="mi" data-sa="setmode" data-m="${k}"><span class="ck">${k === g.m ? "✓" : ""}</span><span class="sdot" style="--c:${m.color}"></span>${esc(m.name)}<span class="t">${tTxt(m)}</span></button>`).join("")}
+      ${Object.keys(sc().modes).length < 20 ? `<button class="mi add" data-sa="newmode"><span class="ck">+</span>New temperature…</button><div id="sch-nf"></div>` : ""}
+      <div class="sep"></div>
+      <button class="mi" data-sa="split" data-t="${t}" ${t - g.s < 15 || e - t < 15 ? "disabled" : ""}><span class="ck"></span>Split at ${hm(t)}</button>
+      <button class="mi" data-sa="remove" ${segs.length < 2 ? "disabled" : ""}><span class="ck"></span>Remove this period</button>`, "Period", x0);
+    U.pop.dataset.d = d; U.pop.dataset.i = i;
+  }
+  function newModeForm(){
+    const w = U.pop && U.pop.querySelector("#sch-nf"); if (!w) return;
+    w.innerHTML = `<form class="nf" id="sch-nfform"><input class="in" id="sch-nfname" placeholder="Name, e.g. Comfort" required maxlength="40" autocomplete="off"><input class="in" id="sch-nftemp" type="number" min="5" max="35" step="0.5" value="20" aria-label="Temperature °C"><input type="color" id="sch-nfcol" value="${unusedColor()}" aria-label="Color"><button class="btn primary sm" type="submit">Add and use here</button></form>`;
+    U.pop.querySelector("[data-sa=newmode]").hidden = true;
+    place(); U.pop.querySelector("#sch-nfname").focus();
+  }
+  function profileMenu(btn, d){
+    const full = sc().profiles.length >= 30;
+    open(btn, `<h5>Apply a profile to ${SCH_DAYS[d]}</h5>
+      ${sc().profiles.map((p, pi) => `<button class="mi" data-sa="apply" data-p="${pi}"><span class="ck">${same(p.segs, sc().days[d]) ? "✓" : ""}</span>${esc(p.name)}${mini(p.segs)}</button>`).join("") || `<p class="pnote">No profiles yet.</p>`}
+      <div class="sep"></div>
+      <h5>Save ${SCH_DAYS[d]} as a profile</h5>
+      <form class="pform" id="sch-saveform"><input class="in" id="sch-pname" placeholder="Profile name" autocomplete="off" required maxlength="40"><button class="btn primary sm" type="submit">Save</button></form>
+      ${full ? `<p class="pnote">30 profiles is the limit; reuse a name to replace one.</p>` : ""}`, "Profile");
+    U.pop.dataset.d = d;
+  }
+  function copyMenu(btn, d){
+    open(btn, `<h5>Copy ${SCH_DAYS[d]} to</h5>
+      <div class="quick"><button data-sa="q" data-q="wd">Weekdays</button><button data-sa="q" data-q="we">Weekend</button><button data-sa="q" data-q="all">All</button><button data-sa="q" data-q="none">None</button></div>
+      ${SCH_DAYS.map((x, i) => `<label class="chk${i === d ? " dis" : ""}"><input type="checkbox" data-sx="cp" value="${i}" ${i === d ? "disabled" : ""}>${x}${mini(sc().days[i])}</label>`).join("")}
+      <div class="pfoot"><small id="sch-cpn">Pick one or more days</small><button class="btn ghost sm" data-sa="close">Cancel</button><button class="btn primary sm" data-sa="docopy" disabled>Copy</button></div>`, "Copy to");
+    U.pop.dataset.d = d;
+  }
+  function cpCount(){ const n = U.pop.querySelectorAll("input:checked").length; U.pop.querySelector("[data-sa=docopy]").disabled = !n; U.pop.querySelector("#sch-cpn").textContent = n ? `Replaces ${n} day${n > 1 ? "s" : ""}` : "Pick one or more days"; }
+  function splitAt(d, i, t){
+    const segs = sc().days[d], g = segs[i], e = ends(segs, i); t = snap(t);
+    if (t - g.s < 15 || e - t < 15) return false;
+    segs.splice(i + 1, 0, { s:t, m:g.m }); return true;
+  }
+
+  /* --- actions --- */
+  const A = {
+    fold: () => setFold(!U.folded),
+    ovfold: () => setOvFold(!U.ovFolded),
+    temp: b => { const m = sc().modes[b.dataset.k]; m.temp = Math.min(35, Math.max(5, Math.round((m.temp + Number(b.dataset.d)) * 10) / 10)); edit(); },
+    color: b => { sc().modes[b.dataset.k].color = b.dataset.v; edit(); },
+    addmode: () => { const id = "m" + Date.now().toString(36); sc().modes[id] = { name:"New temperature", temp:20, color:unusedColor() }; edit(); const n = $(`#sch-nm-${id}`); if (n) { n.focus(); n.select(); } },
+    delmode: b => {
+      const k = b.dataset.k, s = sc(), name = s.modes[k].name;
+      const used = s.days.some(dd => dd.some(g => g.m === k)) || s.profiles.some(p => p.segs.some(g => g.m === k));
+      snapshot(); delete s.modes[k];
+      const fix = segs => merge(segs.map(g => g.m === k ? { ...g, m:"off" } : g));
+      s.days = s.days.map(fix); s.profiles.forEach(p => { p.segs = fix(p.segs); });
+      edit(); toastUndo(used ? `Deleted ${name}; its periods are now Off` : `Deleted ${name}`);
+    },
+    seg: (b, e) => {
+      const d = +b.dataset.day, i = +b.dataset.i, at = e.detail ? minAt(b.parentNode, e.clientX) : null, x = e.detail ? e.clientX : null;
+      clearTimeout(U.clickT); if (e.detail > 1) return;
+      U.clickT = setTimeout(() => segMenu(d, i, at, x), e.detail ? 240 : 0);
+    },
+    profile: b => { closePop(); profileMenu(b, +b.dataset.day); },
+    copy: b => { closePop(); copyMenu(b, +b.dataset.day); },
+    close: () => closePop(),
+    setmode: b => { const d = +U.pop.dataset.d, i = +U.pop.dataset.i; sc().days[d][i].m = b.dataset.m; sc().days[d] = merge(sc().days[d]); closePop(); edit(); },
+    newmode: () => newModeForm(),
+    split: b => { const d = +U.pop.dataset.d, i = +U.pop.dataset.i; splitAt(d, i, +b.dataset.t); closePop(); edit(); },
+    remove: () => { const d = +U.pop.dataset.d, i = +U.pop.dataset.i, segs = sc().days[d]; if (i === 0) segs[1].s = 0; segs.splice(i, 1); sc().days[d] = merge(segs); closePop(); edit(); },
+    apply: b => { const d = +U.pop.dataset.d, p = sc().profiles[+b.dataset.p]; snapshot(); sc().days[d] = clone(p.segs); closePop(); edit(); flash([d]); toastUndo(`${SCH_DAYS[d]} now uses ${p.name}`); },
+    q: b => { const q = b.dataset.q; U.pop.querySelectorAll("input:not([disabled])").forEach(c => { const i = +c.value; c.checked = q === "all" || (q === "wd" && i < 5) || (q === "we" && i > 4); }); cpCount(); },
+    docopy: () => { const d = +U.pop.dataset.d, to = [...U.pop.querySelectorAll("input:checked")].map(c => +c.value); snapshot(); to.forEach(i => { sc().days[i] = clone(sc().days[d]); }); closePop(); edit(); flash(to); toastUndo(`Copied ${SCH_DAYS[d]} to ${to.length} day${to.length > 1 ? "s" : ""}`); },
+    undo: () => { if (U.undo) { draftOf().schedule = U.undo; U.undo = null; edit(); } $("#schToast")?.remove(); },
+    "cal-mode": b => { U.tapMode = b.dataset.m; renderOv(); },
+    "cal-prev": () => { if (--U.calM < 0) { U.calM = 11; U.calY--; } renderOv(); },
+    "cal-next": () => { if (++U.calM > 11) { U.calM = 0; U.calY++; } renderOv(); },
+    "cal-today": () => { U.calY = null; renderOv(); },
+    "cal-day": (b, e) => {
+      // Shift = range, Ctrl/⌘ = separate days, plain = one day; the Tap switch does the same on touch.
+      const n = +b.dataset.n, mode = e.ctrlKey || e.metaKey ? "several" : e.shiftKey ? "range" : U.tapMode;
+      if (mode === "range") {
+        const r = runs();
+        if (!U.pick.size) { U.pick = new Set([n]); U.anchor = n; }
+        else if (r.length === 1) setRange(Math.min(r[0][0], n), Math.max(r[0][1], n), false);
+        else setRange(U.anchor ?? n, n, true);
+      }
+      else if (mode === "several") { U.pick.has(n) ? U.pick.delete(n) : U.pick.add(n); U.anchor = n; }
+      else if (U.pick.size === 1 && U.pick.has(n)) { U.pick = new Set(); U.anchor = null; }
+      else { U.pick = new Set([n]); U.anchor = n; }
+      const ex = exactOv(); if (ex >= 0) { U.ovP = sc().overrides[ex].p; U.ovLabel = sc().overrides[ex].label || ""; }
+      renderOv(); U.el.querySelector(`.cd[data-n="${n}"]`)?.focus({ preventScroll:true });
+    },
+    "cal-wd": (b, e) => {
+      const w = +b.dataset.w, first = +b.dataset.first, len = +b.dataset.len, t = today(), ds = [];
+      for (let n = first; n < first + len; n++) if (wdOf(n) === w && n >= t) ds.push(n);
+      const all = ds.length && ds.every(n => U.pick.has(n));
+      if (!(U.tapMode === "several" || e.ctrlKey || e.metaKey || e.shiftKey)) U.pick = new Set();
+      ds.forEach(n => all ? U.pick.delete(n) : U.pick.add(n)); U.anchor = ds[0] ?? U.anchor; renderOv();
+    },
+    "ov-pick": b => { U.ovP = +b.dataset.p; renderOv(); U.el.querySelector(`.plist [data-p="${U.ovP}"]`)?.focus({ preventScroll:true }); },
+    "ov-clear": () => { U.pick = new Set(); U.anchor = null; U.ovLabel = ""; renderOv(); },
+    "ov-sel": b => {
+      const o = sc().overrides[+b.dataset.k], a = keyDn(o.from), z = keyDn(o.to);
+      U.pick = new Set(); for (let n = a; n <= z; n++) U.pick.add(n);
+      U.anchor = a; U.ovP = o.p; U.ovLabel = o.label || ""; U.calY = dnDate(a).getUTCFullYear(); U.calM = dnDate(a).getUTCMonth(); renderOv();
+    },
+    "ov-add": () => {
+      snapshot(); const upd = exactOv() >= 0, r = runs(), txt = selTitle();
+      r.forEach(([x, y]) => setOverride(x, y, U.ovP, U.ovLabel.trim()));
+      U.pick = new Set(); U.anchor = null; U.ovLabel = ""; edit();
+      toastUndo(r.length > 1 ? `Added ${r.length} overrides (${txt})` : `${upd ? "Updated" : "Added"} override ${txt}`);
+    },
+    "ov-del": b => {
+      snapshot(); const k = +b.dataset.k, o = sc().overrides[k], a = keyDn(o.from), z = keyDn(o.to);
+      sc().overrides.splice(k, 1);
+      const r = runs(); if (r.length === 1 && r[0][0] === a && r[0][1] === z) { U.pick = new Set(); U.anchor = null; U.ovLabel = ""; }
+      edit(); toastUndo(`Removed override ${rangeTxt(a, z)}`);
+    },
+  };
+
+  /* --- dragging: the handle captures the pointer; only its two neighbouring periods update in place --- */
+  function setSwitch(d, i, t){
+    const segs = sc().days[d], lo = segs[i - 1].s + 15, hi = ends(segs, i) - 15;
+    segs[i].s = Math.max(lo, Math.min(hi, snap(t))); return segs[i].s;
+  }
+  function paintSwitch(d, i){
+    const segs = sc().days[d], tl = U.el.querySelector(`.tl[data-day="${d}"]`);
+    for (const k of [i - 1, i]) { const el = tl.querySelector(`.sg[data-i="${k}"]`); el.style.left = pct(segs[k].s) + "%"; el.style.width = pct(ends(segs, k) - segs[k].s) + "%"; fitOne(el.firstElementChild); }
+    const h = tl.querySelector(`.hdl[data-i="${i}"]`); h.style.left = pct(segs[i].s) + "%"; h.firstElementChild.textContent = hm(segs[i].s);
+  }
+  function endDrag(e){
+    if (!U.drag || e.pointerId !== U.drag.id) return;
+    const { d, i, h, moved } = U.drag; U.drag = null; h.classList.remove("drag");
+    if (moved) { U.justDragged = true; setTimeout(() => { U.justDragged = false; }, 0); renderWeek(); saveUi(); U.el.querySelector(`.hdl[data-day="${d}"][data-i="${i}"]`)?.focus({ preventScroll:true }); }
+  }
+
+  /* --- events, delegated from the shadow root once --- */
+  const inSch = t => t && t.closest && t.closest(".sch,.schp");
+  root.addEventListener("click", e => {
+    if (U.justDragged) { U.justDragged = false; return; }
+    if (!sc()) return;
+    const b = e.target.closest("[data-sa]");
+    if (U.pop && !U.pop.contains(e.target) && !(b && ["seg","profile","copy"].includes(b.dataset.sa))) { closePop(); if (!b) return; }
+    if (!b || b.disabled || !inSch(b)) return;
+    const fn = A[b.dataset.sa]; if (fn) { e.preventDefault(); fn(b, e); }
+  });
+  root.addEventListener("dblclick", e => {
+    const s = e.target.closest(".sch .sg"); if (!s || !sc()) return;
+    clearTimeout(U.clickT); closePop();
+    if (splitAt(+s.dataset.day, +s.dataset.i, minAt(s.parentNode, e.clientX))) { edit(); flash([+s.dataset.day]); }
+  });
+  root.addEventListener("input", e => {
+    const x = e.target.dataset?.sx; if (!x || !sc()) return;
+    if (x === "color") { sc().modes[e.target.dataset.k].color = e.target.value; e.target.closest(".smode").style.setProperty("--c", e.target.value); renderWeek(); renderOv(); saveUi(); }
+    if (x === "ovlabel") U.ovLabel = e.target.value;
+  });
+  root.addEventListener("change", e => {
+    const x = e.target.dataset?.sx; if (!x || !sc()) return;
+    if (x === "color") edit();
+    if (x === "name") { const v = e.target.value.trim(); if (v) sc().modes[e.target.dataset.k].name = v; edit(); }
+    if (x === "cp" && U.pop) cpCount();
+  });
+  root.addEventListener("submit", e => {
+    if (!inSch(e.target) || !U.pop) return;
+    e.preventDefault();
+    const d = +U.pop.dataset.d;
+    if (e.target.id === "sch-saveform") {
+      const name = U.pop.querySelector("#sch-pname").value.trim(); if (!name) return;
+      const P = sc().profiles, ex = P.find(p => p.name.toLowerCase() === name.toLowerCase());
+      if (!ex && P.length >= 30) return;
+      snapshot();
+      if (ex) ex.segs = clone(sc().days[d]); else P.push({ name, segs:clone(sc().days[d]) });
+      closePop(); edit(); toastUndo(ex ? `Updated profile ${name}` : `Saved ${SCH_DAYS[d]} as ${name}`);
+    }
+    if (e.target.id === "sch-nfform") {
+      const name = U.pop.querySelector("#sch-nfname").value.trim(); if (!name) return;
+      const temp = Math.min(35, Math.max(5, Math.round((Number(U.pop.querySelector("#sch-nftemp").value) || 20) * 2) / 2));
+      const id = "m" + Date.now().toString(36), i = +U.pop.dataset.i;
+      sc().modes[id] = { name, temp, color:U.pop.querySelector("#sch-nfcol").value };
+      sc().days[d][i].m = id; sc().days[d] = merge(sc().days[d]);
+      closePop(); edit(); toastUndo(`Added ${name} (${temp.toFixed(1)} °C)`);
+    }
+  });
+  root.addEventListener("keydown", e => {
+    const h = e.target.closest && e.target.closest(".sch .hdl");
+    if (h && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
+      e.preventDefault(); const d = +h.dataset.day, i = +h.dataset.i;
+      setSwitch(d, i, sc().days[d][i].s + (e.key === "ArrowLeft" ? -15 : 15));
+      renderWeek(); saveUi(); U.el.querySelector(`.hdl[data-day="${d}"][data-i="${i}"]`)?.focus();
+    }
+  });
+  root.addEventListener("pointerdown", e => {
+    const h = e.target.closest && e.target.closest(".sch .hdl"); if (!h || e.button > 0 || !sc()) return;
+    e.preventDefault(); closePop();
+    const d = +h.dataset.day, i = +h.dataset.i, bar = h.parentNode.querySelector(".bar");
+    U.drag = { d, i, h, bar, grab:minAt(bar, e.clientX) - sc().days[d][i].s, id:e.pointerId, moved:false };
+    h.setPointerCapture(e.pointerId); h.classList.add("drag"); h.focus({ preventScroll:true });
+  });
+  root.addEventListener("pointermove", e => {
+    if (U.drag && e.pointerId === U.drag.id) {
+      const g = U.drag, prev = sc().days[g.d][g.i].s;
+      if (setSwitch(g.d, g.i, minAt(g.bar, e.clientX) - g.grab) !== prev) { g.moved = true; paintSwitch(g.d, g.i); }
+      return;
+    }
+    if (!U.el) return;
+    const bar = e.target.closest && e.target.closest(".sch .bar");
+    U.el.querySelectorAll(".hov:not([hidden])").forEach(x => { if (!bar || x.parentNode !== bar.parentNode) x.hidden = true; });
+    if (!bar || e.pointerType === "touch") return;
+    const hov = bar.parentNode.querySelector(".hov"), t = snap(minAt(bar, e.clientX));
+    hov.hidden = false; hov.style.left = pct(t) + "%"; hov.firstElementChild.textContent = hm(t);
+  });
+  root.addEventListener("pointerup", endDrag);
+  root.addEventListener("pointercancel", endDrag);
+  root.addEventListener("lostpointercapture", endDrag, true);
+  const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(() => fit()) : null;
+
+  return {
+    html,
+    // Called after the Settings screen is (re)drawn.
+    mounted(){
+      // A full redraw follows a load, save or discard, so an older undo no longer applies.
+      closePop(); U.undo = null; $("#schToast")?.remove();
+      // Another schedule (Settings or another thermostat): start with a clean selection.
+      const ctx = S.view === "settings" ? "settings" : S.sel;
+      if (U.ctx !== ctx) { U.ctx = ctx; U.pick = new Set(); U.anchor = null; U.ovLabel = ""; U.calY = null; U.sel = null; }
+      U.el = $("#sch"); if (!U.el || !sc()) return;
+      if (ro) { ro.disconnect(); ro.observe(U.el); }
+      renderAll();
+    },
+    closePop: () => closePop(),
+    busy: () => !!(U.pop || U.drag),
+    onScroll: () => { if (U.pop) closePop(); },
+  };
+})();
 
 /* ---------- rendering ---------- */
 function render(){
@@ -360,6 +1012,7 @@ function hl(text, q){
 
 function renderRail(){
   const el = $("#railList");
+  $("#settingsBtn").setAttribute("aria-current", S.view === "settings" ? "true" : "false");
   if (S.loading) { el.innerHTML = `<div style="padding:16px 14px">${'<div class="skel"></div>'.repeat(3)}</div>`; return; }
   if (S.loadErr) { el.innerHTML = `<div class="none">Could not load thermostats.<br>${esc(S.loadErr)}<br><br><button class="btn" data-act="retry">Retry</button></div>`; return; }
   const q = S.q.trim().toLowerCase();
@@ -368,7 +1021,7 @@ function renderRail(){
   if (!list.length) h += `<div class="none">${q ? "No thermostat matches &ldquo;" + esc(S.q) + "&rdquo;" : "No thermostats yet."}</div>`;
   else h += `<ul class="devlist" role="list">` + list.map(t => {
     const s = statusOf(t);
-    return `<li><button class="dev" data-act="select" data-id="${esc(t.entry_id)}" ${S.sel === t.entry_id ? 'aria-current="true"' : ""}>
+    return `<li><button class="dev" data-act="select" data-id="${esc(t.entry_id)}" ${S.view === "thermo" && S.sel === t.entry_id ? 'aria-current="true"' : ""}>
       <span class="dot st-${s}" data-dot="${esc(t.entry_id)}" role="img" aria-label="${esc(statusLabel(s))}"></span>
       <span class="dtxt"><span class="dname">${hl(t.title, S.q.trim())}</span><span class="dsub" data-railsub="${esc(t.entry_id)}">${esc(railSub(t))}</span></span>
       ${svg(P.chev, "chev")}</button></li>`;
@@ -378,9 +1031,12 @@ function renderRail(){
 
 function renderDetail(){
   const head = $("#dhead"), body = $("#dbody");
+  body.classList.toggle("wide", S.view === "settings" || (S.view === "thermo" && !!S.draft?.custom));
+  if (S.view !== "settings") sch.closePop();
   const backBtn = `<button class="iconbtn back" data-act="back" aria-label="Back to thermostats">${svg(P.back)}</button>`;
   if (S.loading) { head.innerHTML = `<div class="dtop">${backBtn}<div class="dtitle"><h2>Loading…</h2></div></div>`; body.innerHTML = '<div class="skel"></div>'.repeat(4); return; }
   if (S.loadErr) { head.innerHTML = `<div class="dtop">${backBtn}<div class="dtitle"><h2>Unavailable</h2></div></div>`; body.innerHTML = `<div class="empty"><div class="ill">${svg(P.alert)}</div><h3>Can&rsquo;t load the thermostats</h3><p>${esc(S.loadErr)}</p><button class="btn primary" data-act="retry">Try again</button></div>`; return; }
+  if (S.view === "settings") { renderSettings(head, body, backBtn); return; }
   const t = cur();
   if (!t) {
     head.innerHTML = `<div class="dtop">${backBtn}<div class="dtitle"><h2>Thermostats</h2></div></div>`;
@@ -400,6 +1056,14 @@ function renderDetail(){
 
   // Status
   h += `<div class="sechead"><h3>Status</h3></div><div class="card"><div class="status" id="statusCard">${statusHtml(t)}</div></div>`;
+
+  // Schedule: the global one, or this thermostat's own (which then takes precedence).
+  h += `<div class="sechead"><h3>Schedule</h3></div><div class="card"><label class="cbrow" for="f-custom">
+      <input type="checkbox" id="f-custom" data-bind="custom" ${d.custom ? "checked" : ""}>
+      <span class="rtxt"><span class="rname">Custom schedule</span><span class="rsub">${d.custom
+        ? "This thermostat follows its own schedule below instead of the global one."
+        : "Off: this thermostat follows the global schedule from Settings. Turn on to give it its own."}</span></span></label></div>`;
+  if (d.custom && d.schedule) h += sch.html();
 
   // Inputs
   const inputRow = i => {
@@ -428,9 +1092,51 @@ function renderDetail(){
 
   h += `<div id="saveRoot"></div>`;
   body.innerHTML = h;
+  sch.mounted();
   updateDraftUi();
 }
 
+function renderSettings(head, body, backBtn){
+  const d = S.sdraft || (S.sdraft = newSettingsDraft());
+  head.innerHTML = `<div class="dtop">${backBtn}<div class="dtitle"><h2 id="dtitle" tabindex="-1">Settings</h2>
+      <p>Defaults and the heating schedule</p></div></div>
+    <div class="dact"><button class="btn" data-act="open-integration">${svg(P.open)}Integration</button></div>`;
+  let h = "";
+  if (S.error) h += `<div class="banner" role="alert">${svg(P.alert)}<div><strong>That didn&rsquo;t work</strong>${esc(S.error)}</div><button class="iconbtn" data-act="dismiss" aria-label="Dismiss error">${svg(P.x)}</button></div>`;
+  h += `<div class="sechead"><h3>Defaults</h3><span class="rsub">used by every new thermostat</span></div><ul class="rows" role="list">
+    <li class="row"><div class="rtop"><span class="ico">${svg(P.power)}</span>
+        <span class="rtxt"><span class="rname">Master heat switch</span><span class="rsub">${esc(MASTER.hint)} New thermostats start with it; each one can still use another.</span></span>
+        <span class="chip" data-slive></span></div>
+      <input class="in mono" type="text" id="s-master" list="dl-master_entity" data-bind="s.master" value="${esc(d.master)}" placeholder="No default (leave empty)" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+      <datalist id="dl-master_entity">${candidates("master_entity").map(c => `<option value="${esc(c.entity_id)}">${esc(c.name)}</option>`).join("")}</datalist>
+      <p class="hint" id="sh-master"></p></li></ul>`;
+  if (d.schedule) h += sch.html();
+  h += `<div id="saveRoot"></div>`;
+  body.innerHTML = h;
+  sch.mounted();
+  updateSettingsUi();
+}
+// Refresh the hint, live chip and save bar without re-rendering the form.
+function updateSettingsUi(){
+  const d = S.sdraft; if (!d) return;
+  const err = settingsError(d), v = d.master.trim();
+  const h = $("#sh-master");
+  if (h) h.innerHTML = err ? `<span class="bad">${esc(err)}</span>` : v ? inputHint("master_entity", v, null) : "No default: pick the master switch for each new thermostat.";
+  const inp = $("#s-master"); if (inp) inp.setAttribute("aria-invalid", err ? "true" : "false");
+  const chip = root.querySelector("[data-slive]");
+  if (chip) { const lv = liveInput(err ? null : v || null); chip.textContent = lv.text; chip.dataset.st = lv.st; }
+  const sr = $("#saveRoot"); if (!sr) return;
+  const what = Object.keys(settingsChanges(d)).map(k => k === "schedule" ? "schedule" : "default master switch");
+  sr.innerHTML = what.length ? `<div class="savebar"><span>${err ? "Fix the highlighted field" : "Unsaved changes: " + what.join(" and ")}</span>
+      <button class="btn ghost" data-act="discard-settings">Discard</button><button class="btn primary" data-act="save-settings" ${err || S.busy ? "disabled" : ""}>${S.busy ? "Saving…" : "Save"}</button></div>` : "";
+}
+
+// "17:00" today, else "Tue 06:30".
+function fmtNext(iso){
+  const d = new Date(iso); if (isNaN(d)) return "";
+  const time = d.toLocaleTimeString(undefined, { hour:"2-digit", minute:"2-digit" });
+  return d.toDateString() === new Date().toDateString() ? time : d.toLocaleDateString(undefined, { weekday:"short" }) + " " + time;
+}
 function statusHtml(t){
   const c = climateOf(t);
   if (!c) return `<div class="cap" style="grid-column:1/-1">The thermostat entity is not available.</div>`;
@@ -440,15 +1146,25 @@ function statusHtml(t){
   const demand = st(t.entities.heat_demand);
   const act = actionText(t);
   const masterOff = st(t.options.master_entity)?.state === "off";
+  // Override off: the schedule sets target and mode, and the controls are locked.
+  const ovEnt = a.override_entity || t.entities.override, ov = a.override === true, lock = !ov ? "disabled" : "";
+  const src = a.schedule_source === "custom" ? "Own schedule" : "Global schedule";
+  const sched = ov
+    ? `<span class="rsub">Controlled by hand. Turn Override off to return to the schedule.</span>`
+    : `<span class="schnow"><i style="background:${esc(a.schedule_color || "var(--text2)")}"></i>${src}: <b>${esc(a.schedule_mode || "—")}</b>${a.next_switch ? " until " + esc(fmtNext(a.next_switch)) : ""}</span>`;
   return `<div><div class="big">${fmtT(a.current_temperature)}<small>°C</small></div><div class="cap">Room temperature</div></div>
     <div class="ctrls">
-      <div class="stepper" role="group" aria-label="Target temperature">
-        <button class="iconbtn" data-act="target" data-delta="-1" aria-label="Lower target">${svg(P.minus)}</button>
+      <div class="stepper${ov ? "" : " locked"}" role="group" aria-label="Target temperature">
+        <button class="iconbtn" data-act="target" data-delta="-1" aria-label="Lower target" ${lock}>${svg(P.minus)}</button>
         <span class="val" aria-live="polite">${fmtT(target)} °C</span>
-        <button class="iconbtn" data-act="target" data-delta="1" aria-label="Raise target">${svg(P.plus)}</button></div>
-      <div class="seg" role="group" aria-label="Mode">
-        <button data-act="mode" data-mode="heat" aria-pressed="${mode === "heat"}">${svg(P.heat)}Heat</button>
-        <button data-act="mode" data-mode="off" aria-pressed="${mode === "off"}">${svg(P.power)}Off</button></div>
+        <button class="iconbtn" data-act="target" data-delta="1" aria-label="Raise target" ${lock}>${svg(P.plus)}</button></div>
+      <div class="seg${ov ? "" : " locked"}" role="group" aria-label="Mode">
+        <button data-act="mode" data-mode="heat" aria-pressed="${mode === "heat"}" ${lock}>${svg(P.heat)}Heat</button>
+        <button data-act="mode" data-mode="off" aria-pressed="${mode === "off"}" ${lock}>${svg(P.power)}Off</button></div>
+    </div>
+    <div class="ovline">
+      <button class="ovsw" data-act="override" role="switch" aria-checked="${ov}" ${ovEnt ? "" : "disabled"}><span class="knob" aria-hidden="true"></span>Override</button>
+      ${sched}
     </div>
     ${masterOff ? `<p class="hint" style="grid-column:1/-1;margin:0">The master heating switch is off, so the relay is kept off. Settings can still be changed.</p>` : ""}
     <div class="chips">
@@ -552,14 +1268,19 @@ function applyScreen(){
 }
 
 /* ---------- data ---------- */
-const isDirty = () => { const t = cur(); return !!(t && S.draft && Object.keys(draftChanges(S.draft, t)).length); };
+const settingsDirty = () => !!(S.sdraft && S.data && Object.keys(settingsChanges(S.sdraft)).length);
+const isDirty = () => {
+  if (settingsDirty()) return true;
+  const t = cur(); return !!(t && S.draft && Object.keys(draftChanges(S.draft, t)).length);
+};
 async function load(){
   const data = await api("GET", "magnolia_thermostat/state");
   // Keep unsaved edits; otherwise follow changes made elsewhere (options dialog, number entities).
-  const keep = isDirty();
+  const t0 = thermo(S.sel), keep = !!(t0 && S.draft && Object.keys(draftChanges(S.draft, t0)).length), keepSettings = settingsDirty();
   S.data = data; S.loading = false; S.loadErr = null;
+  if (!keepSettings) S.sdraft = newSettingsDraft();
   if (!thermo(S.sel)) S.sel = S.data.thermostats[0]?.entry_id || null;
-  const t = cur();
+  const t = thermo(S.sel);
   if (!t) S.draft = null;
   else if (!S.draft || S.draft.id !== t.entry_id || !keep) S.draft = newDraft(t);
 }
@@ -594,6 +1315,7 @@ function updateLive(){
     if (dot) { dot.className = "dot st-" + s; dot.setAttribute("aria-label", statusLabel(s)); }
     const sub = root.querySelector(`[data-railsub="${CSS.escape(t.entry_id)}"]`); if (sub) sub.textContent = railSub(t);
   }
+  if (S.view === "settings") { updateSettingsUi(); return; }
   const t = cur(); if (!t) return;
   for (const i of INPUTS) {
     const el = root.querySelector(`[data-live="${i.key}"]`); if (!el) continue;
@@ -601,8 +1323,14 @@ function updateLive(){
   }
   const c = climateOf(t), pend = S.pending[t.entry_id];
   if (pend !== undefined && c && num(c.attributes.temperature) === pend) delete S.pending[t.entry_id];
-  const sc = $("#statusCard"); if (sc && !sc.contains(root.activeElement)) sc.innerHTML = statusHtml(t);
-  else if (sc) { const v = sc.querySelector(".val"); if (v) v.textContent = `${fmtT(S.pending[t.entry_id] ?? c?.attributes?.temperature)} °C`; }
+  // Redraw the status card (Override can lock or unlock it) and keep focus on the same control.
+  const sc = $("#statusCard");
+  if (sc) {
+    const f = sc.contains(root.activeElement) ? root.activeElement : null;
+    const same = f && (n => n.dataset.act === f.dataset.act && n.dataset.delta === f.dataset.delta && n.dataset.mode === f.dataset.mode);
+    sc.innerHTML = statusHtml(t);
+    if (same) [...sc.querySelectorAll("[data-act]")].find(same)?.focus({ preventScroll:true });
+  }
   const ha = root.querySelector("[data-headact]"); if (ha) ha.textContent = actionText(t);
   const band = $("#bandHint"); if (band && S.draft) band.innerHTML = bandText(S.draft.options, c?.attributes?.temperature);
 }
@@ -630,7 +1358,12 @@ function navigate(path){
   window.dispatchEvent(new CustomEvent("location-changed", { detail:{ replace:false } }));
 }
 function selectThermo(id){
-  if (S.sel !== id) { S.sel = id; S.draft = newDraft(thermo(id)); S.error = null; }
+  if (S.sel !== id || S.view !== "thermo") { S.sel = id; S.view = "thermo"; S.draft = newDraft(thermo(id)); S.error = null; }
+  if (!isWide()) S.screen = "detail";
+  render(); $("#dscroll").scrollTop = 0;
+}
+function openSettings(){
+  if (S.view !== "settings") { S.view = "settings"; S.error = null; if (S.data) S.sdraft = newSettingsDraft(); }
   if (!isWide()) S.screen = "detail";
   render(); $("#dscroll").scrollTop = 0;
 }
@@ -643,8 +1376,22 @@ const ACT = {
   "retry": initialLoad,
   "dismiss": () => { S.error = null; render(); },
   "menu": () => host.dispatchEvent(new Event("hass-toggle-menu", { bubbles:true, composed:true })),
+  "settings": openSettings,
+  "open-integration": () => navigate("/config/integrations/integration/magnolia_thermostat"),
+  "discard-settings": () => { S.sdraft = newSettingsDraft(); render(); },
+  "save-settings": async () => {
+    const d = S.sdraft; if (!d || settingsError(d)) return;
+    const body = settingsChanges(d); if (!Object.keys(body).length) return;
+    const ok = await act(() => api("PATCH", "magnolia_thermostat/settings", body), "Settings saved");
+    if (ok) { S.sdraft = newSettingsDraft(); render(); }
+  },
   "open-device": () => { const t = cur(); if (t?.device_id) navigate(`/config/devices/device/${t.device_id}`); },
   "target": el => stepTarget(Number(el.dataset.delta)),
+  "override": () => {
+    const t = cur(), c = climateOf(t), eid = c?.attributes?.override_entity || t?.entities?.override; if (!eid) return;
+    hass().callService("switch", c.attributes.override === true ? "turn_off" : "turn_on", { entity_id: eid })
+      .catch(e => { S.error = errMsg(e); render(); });
+  },
   "mode": el => {
     const t = cur(); if (!t?.entities?.climate) return;
     hass().callService("climate", "set_hvac_mode", { entity_id: t.entities.climate, hvac_mode: el.dataset.mode })
@@ -657,7 +1404,7 @@ const ACT = {
     const ok = await act(() => api("PATCH", "magnolia_thermostat/thermostats/" + t.entry_id, body), "Saved " + (d.name.trim() || t.title));
     if (ok) { const nt = cur(); if (nt) S.draft = newDraft(nt); render(); }
   },
-  "new": () => openSheet({ type:"new", draft:{ name:"", area_id:"", text:{}, options:{ deviation:PARAMS.deviation.def, window_grace:PARAMS.window_grace.def } } }),
+  "new": () => openSheet({ type:"new", draft:{ name:"", area_id:"", text:{ master_entity: settings().default_master_entity || "" }, options:{ deviation:PARAMS.deviation.def, window_grace:PARAMS.window_grace.def } } }),
   "do-new": async () => {
     const n = S.sheet.draft; if (!newReady()) return;
     const options = { deviation:num(n.options.deviation), window_grace:num(n.options.window_grace) };
@@ -667,7 +1414,7 @@ const ACT = {
     if (ok) {
       S.sheet = null;
       // The new entry loads in the background; reload once more to pick up its entities.
-      if (created?.entry_id) { S.sel = created.entry_id; const t = cur(); S.draft = t ? newDraft(t) : null; }
+      if (created?.entry_id) { S.sel = created.entry_id; S.view = "thermo"; const t = cur(); S.draft = t ? newDraft(t) : null; }
       if (!isWide()) S.screen = "detail";
       render(); setTimeout(() => refreshStructure(), 1500);
     }
@@ -696,6 +1443,12 @@ function bind(el){
     case "param": if (d) { d.options[key] = v; updateDraftUi(); } break;
     case "name": if (d) { d.name = v; updateDraftUi(); } break;
     case "area": if (d) { d.area_id = v; updateDraftUi(); } break;
+    case "custom": if (d && d.custom !== el.checked) {
+      // Start a new custom schedule as a copy of the global one.
+      d.custom = el.checked; if (d.custom && !d.schedule && settings().schedule) d.schedule = clone(settings().schedule);
+      render();
+    } break;
+    case "s.master": if (S.sdraft) { S.sdraft.master = v; updateSettingsUi(); } break;
     case "n.name": if (n) { n.name = v; updateNewUi(); } break;
     case "n.area": if (n) { n.area_id = v; updateNewUi(); } break;
     case "n.input": if (n) { n.text[key] = v; updateNewUi(); } break;
@@ -703,9 +1456,11 @@ function bind(el){
   }
 }
 root.addEventListener("input", e => { if (e.target.dataset?.bind) bind(e.target); });
+$("#dscroll").addEventListener("scroll", sch.onScroll, { passive:true });
 root.addEventListener("change", e => { if (e.target.dataset?.bind) bind(e.target); });
 root.addEventListener("keydown", e => {
   if (e.key !== "Escape") return;
+  if (sch.closePop()) { e.preventDefault(); return; }
   if (S.sheet) { closeSheet(); e.preventDefault(); }
   else if (!isWide() && S.screen === "detail") goBack();
 });
@@ -722,7 +1477,7 @@ return {
     // Pick up thermostats added or changed elsewhere (options dialog, number entities).
     if (!timer) timer = setInterval(() => {
       const typing = root.activeElement && root.activeElement.matches("input,select");
-      if (!S.sheet && !typing && !isDirty()) refreshStructure();
+      if (!S.sheet && !typing && !isDirty() && !sch.busy()) refreshStructure();
     }, 15000);
   },
   stop(){ if (ro) { ro.disconnect(); ro = null; } if (timer) { clearInterval(timer); timer = null; } },

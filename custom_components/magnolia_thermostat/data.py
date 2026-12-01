@@ -19,6 +19,9 @@ class ThermostatRuntime:
     entity_options: dict[str, Any]
     # Hysteresis memory, owned by the climate entity.
     heat_demand: bool = False
+    # Override switch: on = manual control, off = the schedule sets target and mode.
+    # Restored by the climate entity, which keeps it in its state attributes.
+    override: bool = False
 
 
 MagnoliaThermostatConfigEntry = ConfigEntry[ThermostatRuntime]
@@ -34,6 +37,14 @@ def thermostat_entries(hass: HomeAssistant) -> list[ConfigEntry]:
     return [
         entry for entry in hass.config_entries.async_entries(DOMAIN) if not is_hub(entry)
     ]
+
+
+def hub_entry(hass: HomeAssistant) -> ConfigEntry | None:
+    """Return the hub entry, which holds the integration-wide settings."""
+    return next(
+        (entry for entry in hass.config_entries.async_entries(DOMAIN) if is_hub(entry)),
+        None,
+    )
 
 
 def entity_options(options: dict[str, Any]) -> dict[str, Any]:

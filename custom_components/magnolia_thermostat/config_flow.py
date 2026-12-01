@@ -20,6 +20,7 @@ from homeassistant.helpers import selector
 from .const import (
     CONF_AREA,
     CONF_CURRENT,
+    CONF_DEFAULT_MASTER,
     CONF_DEVIATION,
     CONF_ENERGY_MONTH,
     CONF_ENTRY_TYPE,
@@ -42,8 +43,9 @@ from .const import (
     MAX_WINDOW_GRACE,
     MIN_DEVIATION,
     MIN_WINDOW_GRACE,
+    SCHEDULE_KEYS,
 )
-from .data import is_hub
+from .data import hub_entry, is_hub
 
 # Optional measurement inputs and the sensor device class each must have.
 OPTIONAL_SENSOR_CLASSES: dict[str, SensorDeviceClass] = {
@@ -136,7 +138,14 @@ class MagnoliaThermostatConfigFlow(ConfigFlow, domain=DOMAIN):
                 vol.Optional(CONF_AREA): selector.AreaSelector(),
             }
         ).extend(settings_schema().schema)
-        return self.async_show_form(step_id="user", data_schema=schema)
+        suggested: dict[str, Any] = {}
+        hub = hub_entry(self.hass)
+        if hub is not None and (master := hub.options.get(CONF_DEFAULT_MASTER)):
+            suggested[CONF_MASTER] = master
+        return self.async_show_form(
+            step_id="user",
+            data_schema=self.add_suggested_values_to_schema(schema, suggested),
+        )
 
     async def async_step_hub(
         self, user_input: dict[str, Any] | None = None
@@ -179,10 +188,12 @@ class MagnoliaThermostatOptionsFlow(OptionsFlow):
         """Show the settings form, prefilled with the current values.
 
         An optional sensor that is cleared is left out of user_input, so it is
-        removed from the options.
+        removed from the options. The schedule options are not on this form and
+        are kept as they are.
         """
         if user_input is not None:
-            return self.async_create_entry(data=user_input)
+            kept = {k: v for k, v in self.config_entry.options.items() if k in SCHEDULE_KEYS}
+            return self.async_create_entry(data={**kept, **user_input})
 
         return self.async_show_form(
             step_id="init",
