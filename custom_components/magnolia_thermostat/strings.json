@@ -80,6 +80,9 @@
       "deviation": { "name": "Deviation" },
       "window_grace": { "name": "Window grace time" }
     },
+    "switch": {
+      "override": { "name": "Override" }
+    },
     "sensor": {
       "power": { "name": "Power" },
       "current": { "name": "Current" },

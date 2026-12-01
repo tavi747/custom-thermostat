@@ -118,6 +118,8 @@ ha-card{height:100%;box-sizing:border-box;overflow:hidden;container-type:inline-
 .ctl button:focus-visible{outline:2px solid var(--primary-color);outline-offset:2px}
 .ctl button ha-icon{--mdc-icon-size:22px}
 .ctl .mode.on{background:var(--ct-heat);color:#fff}
+.ctl .ovr.on{background:var(--warning-color,#ffa726);color:#fff}
+.ctl.locked .set .tl{color:var(--primary-text-color);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;padding:0 6px}
 .ctl .set{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;height:44px;border-radius:12px;background:var(--ct-tile)}
 .ctl .set .tv{font-size:20px;font-weight:600;line-height:22px;color:var(--primary-text-color);font-variant-numeric:tabular-nums}
 .ctl .set .tl{font-size:11px;color:var(--secondary-text-color)}
@@ -743,6 +745,7 @@ ha-card{height:100%;box-sizing:border-box;overflow:hidden;container-type:inline-
       <button class="minus" aria-label="Lower target temperature"><ha-icon icon="mdi:minus"></ha-icon></button>
       <div class="set"><span class="tv">--</span><span class="tl">Target</span></div>
       <button class="plus" aria-label="Raise target temperature"><ha-icon icon="mdi:plus"></ha-icon></button>
+      <button class="ovr hidden" role="switch" aria-checked="false" aria-label="Override: control by hand instead of the schedule" title="Override"><ha-icon icon="mdi:hand-back-right"></ha-icon></button>
     </div>
   </div>
 </ha-card>`;
@@ -750,7 +753,7 @@ ha-card{height:100%;box-sizing:border-box;overflow:hidden;container-type:inline-
       this._el = {
         card: $("ha-card"), name: $(".name"), win: $(".win"), winIcon: $(".win ha-icon"), winText: $(".win span"),
         status: $(".status.main"), req: $(".req"), rtxt: $(".rtxt"), stxt: $(".stxt"), illus: $(".illus"), canvas: $("canvas"), tiles: $(".tiles"),
-        ctl: $(".ctl"), mode: $(".mode"), minus: $(".minus"), plus: $(".plus"), set: $(".set"), tv: $(".tv"),
+        ctl: $(".ctl"), mode: $(".mode"), minus: $(".minus"), plus: $(".plus"), set: $(".set"), tv: $(".tv"), tl: $(".set .tl"), ovr: $(".ovr"),
       };
       const more = (id) => id && this._fire("hass-more-info", { entityId: id });
       const key = (fn) => (e) => {
@@ -771,6 +774,7 @@ ha-card{height:100%;box-sizing:border-box;overflow:hidden;container-type:inline-
       this._el.minus.addEventListener("click", () => this._nudge(-1));
       this._el.plus.addEventListener("click", () => this._nudge(1));
       this._el.mode.addEventListener("click", () => this._toggleMode());
+      this._el.ovr.addEventListener("click", () => this._toggleOverride());
       this._el.tiles.addEventListener("click", (e) => {
         const t = e.target.closest(".tile");
         if (t && t.dataset.id) more(t.dataset.id);
@@ -827,7 +831,16 @@ ha-card{height:100%;box-sizing:border-box;overflow:hidden;container-type:inline-
       const heatMode = st && st.state === "heat";
       el.mode.classList.toggle("on", !!heatMode);
       el.mode.setAttribute("aria-pressed", heatMode ? "true" : "false");
-      el.mode.disabled = el.minus.disabled = el.plus.disabled = !available;
+      // Following the schedule (Override off): target and mode are locked.
+      const sa = (st && st.attributes) || {};
+      const hasOverride = !!sa.override_entity, locked = this._locked();
+      el.ovr.classList.toggle("hidden", !hasOverride);
+      el.ovr.classList.toggle("on", sa.override === true);
+      el.ovr.setAttribute("aria-checked", sa.override === true ? "true" : "false");
+      el.ovr.disabled = !available || !hasOverride;
+      el.mode.disabled = el.minus.disabled = el.plus.disabled = !available || locked;
+      el.ctl.classList.toggle("locked", locked);
+      el.tl.textContent = !hasOverride ? "Target" : locked ? this._scheduleText(sa) : "Override";
       this._showTarget();
 
       if (this._scene) {
@@ -1041,9 +1054,35 @@ ha-card{height:100%;box-sizing:border-box;overflow:hidden;container-type:inline-
       const min = num(a.min_temp) ?? 5;
       const max = num(a.max_temp) ?? 35;
       if (isKnown(st) && t != null) {
-        this._el.minus.disabled = t <= min;
-        this._el.plus.disabled = t >= max;
+        const locked = this._locked();
+        this._el.minus.disabled = locked || t <= min;
+        this._el.plus.disabled = locked || t >= max;
       }
+    }
+
+    // True while the thermostat follows its schedule (Override off).
+    _locked() {
+      const st = this._hass && this._hass.states[this._config.entity];
+      return !!st && !!st.attributes.override_entity && st.attributes.override !== true;
+    }
+
+    // "Active · until 17:00" (or "Tue 06:30" when the change is on another day).
+    _scheduleText(a) {
+      let text = a.schedule_mode || "Schedule";
+      const d = a.next_switch ? new Date(a.next_switch) : null;
+      if (d && !isNaN(d)) {
+        const time = d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
+        text += " · until " + (d.toDateString() === new Date().toDateString() ? time : d.toLocaleDateString(undefined, { weekday: "short" }) + " " + time);
+      }
+      return text;
+    }
+
+    _toggleOverride() {
+      const st = this._hass.states[this._config.entity];
+      const id = st && st.attributes.override_entity;
+      if (!id) return;
+      this._hass.callService("switch", st.attributes.override === true ? "turn_off" : "turn_on", { entity_id: id })
+        .catch((err) => this._fire("hass-notification", { message: `Could not change Override: ${err.message || err}` }));
     }
 
     _nudge(dir) {

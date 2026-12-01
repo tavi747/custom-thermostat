@@ -11,6 +11,10 @@ hysteresis" blueprint:
   heat, and the window is closed (or was opened less than the grace time ago).
 * The relay is switched only when its state is known and differs from the
   desired state, so a relay that is unavailable is left alone.
+* While the Override switch is off, the schedule sets the target temperature
+  and the mode (an "Off" period turns the thermostat off), and manual changes
+  are refused. The thermostat's own schedule is used when "custom schedule" is
+  on, the global one (hub settings) otherwise.
 """
 
 from __future__ import annotations
@@ -44,7 +48,8 @@ from homeassistant.core import (
     HomeAssistant,
     callback,
 )
-from homeassistant.exceptions import HomeAssistantError
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.dispatcher import (
     async_dispatcher_connect,
@@ -54,6 +59,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.event import (
     async_call_later,
     async_track_state_change_event,
+    async_track_time_change,
     async_track_time_interval,
 )
 from homeassistant.helpers.restore_state import RestoreEntity
@@ -62,7 +68,15 @@ import homeassistant.util.dt as dt_util
 
 from .const import (
     ATTR_HEAT_DEMAND,
+    ATTR_NEXT_SWITCH,
+    ATTR_OVERRIDE,
+    ATTR_OVERRIDE_ENTITY,
+    ATTR_SCHEDULE_COLOR,
+    ATTR_SCHEDULE_MODE,
+    ATTR_SCHEDULE_SOURCE,
+    CONF_CUSTOM_SCHEDULE,
     CONF_DEVIATION,
+    CONF_SCHEDULE,
     CONF_HEATER,
     CONF_MASTER,
     CONF_SENSOR,
@@ -76,11 +90,13 @@ from .const import (
     DOMAIN,
     MAX_TEMP,
     MIN_TEMP,
+    SIGNAL_SCHEDULE,
     TEMP_STEP,
     signal_settings,
     signal_state,
 )
-from .data import MagnoliaThermostatConfigEntry
+from .data import MagnoliaThermostatConfigEntry, hub_entry
+from .schedule import default_schedule, scheduled_mode
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -146,6 +162,9 @@ class MagnoliaThermostat(ClimateEntity, RestoreEntity):
 
         self._control_lock = asyncio.Lock()
         self._cancel_window_timer: CALLBACK_TYPE | None = None
+        # What the schedule says now; empty while Override is on.
+        self._schedule_state: dict[str, Any] = {}
+        self._override_entity: str | None = None
 
     @property
     def _deviation(self) -> float:
@@ -176,6 +195,7 @@ class MagnoliaThermostat(ClimateEntity, RestoreEntity):
             if (target := _as_float(last_state.attributes.get(ATTR_TEMPERATURE))) is not None:
                 self._attr_target_temperature = target
             self._heat_demand = bool(last_state.attributes.get(ATTR_HEAT_DEMAND, False))
+            self._entry.runtime_data.override = bool(last_state.attributes.get(ATTR_OVERRIDE, False))
 
         self._update_current_temperature()
 
@@ -197,12 +217,19 @@ class MagnoliaThermostat(ClimateEntity, RestoreEntity):
                 self.hass, self._async_periodic_control, CONTROL_INTERVAL
             )
         )
+        # Schedule switch times are on whole minutes: check right after each one.
+        self.async_on_remove(
+            async_track_time_change(self.hass, self._async_periodic_control, second=1)
+        )
         self.async_on_remove(
             async_dispatcher_connect(
                 self.hass,
                 signal_settings(self._entry.entry_id),
                 self._async_settings_changed,
             )
+        )
+        self.async_on_remove(
+            async_dispatcher_connect(self.hass, SIGNAL_SCHEDULE, self._async_settings_changed)
         )
         self.async_on_remove(self._cancel_window_grace_timer)
         # Evaluate once Home Assistant has started (immediately when it already
@@ -265,10 +292,18 @@ class MagnoliaThermostat(ClimateEntity, RestoreEntity):
 
     # ---------------------------------------------------------- user actions
 
+    def _require_override(self) -> None:
+        """Manual changes are only allowed while Override is on."""
+        if not self._entry.runtime_data.override:
+            raise ServiceValidationError(
+                f"{self._entry.title} follows its schedule. Turn on Override to change it by hand."
+            )
+
     async def async_set_hvac_mode(self, hvac_mode: HVACMode) -> None:
         """Turn the room's heating on (Heat) or off."""
         if hvac_mode not in self._attr_hvac_modes:
             raise HomeAssistantError(f"Unsupported HVAC mode: {hvac_mode}")
+        self._require_override()
         self._attr_hvac_mode = hvac_mode
         await self._async_control()
 
@@ -276,6 +311,7 @@ class MagnoliaThermostat(ClimateEntity, RestoreEntity):
         """Set a new target temperature."""
         if (temperature := kwargs.get(ATTR_TEMPERATURE)) is None:
             return
+        self._require_override()
         self._attr_target_temperature = float(temperature)
         await self._async_control()
 
@@ -300,8 +336,53 @@ class MagnoliaThermostat(ClimateEntity, RestoreEntity):
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        """Expose the hysteresis memory (also used to restore it)."""
-        return {ATTR_HEAT_DEMAND: self._heat_demand}
+        """Expose the hysteresis memory and Override (both restored) and the schedule."""
+        if self._override_entity is None:
+            self._override_entity = er.async_get(self.hass).async_get_entity_id(
+                "switch", DOMAIN, f"{self._entry.entry_id}_override"
+            )
+        return {
+            ATTR_HEAT_DEMAND: self._heat_demand,
+            ATTR_OVERRIDE: self._entry.runtime_data.override,
+            ATTR_OVERRIDE_ENTITY: self._override_entity,
+            ATTR_SCHEDULE_SOURCE: self._schedule_source()[0],
+            ATTR_SCHEDULE_MODE: self._schedule_state.get("name"),
+            ATTR_SCHEDULE_COLOR: self._schedule_state.get("color"),
+            ATTR_NEXT_SWITCH: self._schedule_state.get("next"),
+        }
+
+    def _schedule_source(self) -> tuple[str, dict[str, Any]]:
+        """Return ("custom", own schedule) or ("global", the hub's schedule)."""
+        options = self._entry.options
+        if options.get(CONF_CUSTOM_SCHEDULE) and options.get(CONF_SCHEDULE):
+            return "custom", options[CONF_SCHEDULE]
+        hub = hub_entry(self.hass)
+        return "global", (hub.options.get(CONF_SCHEDULE) if hub else None) or default_schedule()
+
+    @callback
+    def _apply_schedule(self) -> None:
+        """Unless Override is on, take the target and mode from the schedule."""
+        if self._entry.runtime_data.override:
+            self._schedule_state = {}
+            return
+        _source, schedule = self._schedule_source()
+        try:
+            mode_id, until = scheduled_mode(schedule, dt_util.now())
+        except (KeyError, IndexError, TypeError) as err:  # stored data is validated; be safe
+            _LOGGER.error("Could not read the schedule for %s: %s", self._entry.title, err)
+            self._schedule_state = {}
+            return
+        mode = schedule["modes"].get(mode_id) or {"name": mode_id, "temp": None, "color": None}
+        if mode["temp"] is None:
+            self._attr_hvac_mode = HVACMode.OFF
+        else:
+            self._attr_hvac_mode = HVACMode.HEAT
+            self._attr_target_temperature = float(mode["temp"])
+        self._schedule_state = {
+            "name": mode["name"],
+            "color": mode["color"],
+            "next": until.isoformat() if until else None,
+        }
 
     @callback
     def _update_current_temperature(self) -> None:
@@ -330,6 +411,7 @@ class MagnoliaThermostat(ClimateEntity, RestoreEntity):
     async def _async_control(self) -> None:
         """Evaluate the inputs and switch the relay when needed."""
         async with self._control_lock:
+            self._apply_schedule()
             self._update_current_temperature()
             temperature = self._attr_current_temperature
             target = float(self._attr_target_temperature or DEFAULT_TARGET_TEMP)

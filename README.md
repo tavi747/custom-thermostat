@@ -58,9 +58,21 @@ This integration used to be called Custom Thermostat (`custom_thermostat`). Home
 
 ## Setup
 
-Go to **Settings → Devices & services → Add integration → Magnolia Thermostat** and select **Submit**. This adds the **Thermostats panel** entry, which puts the **Thermostats** page in the sidebar. It has no settings, and the page stays there even when you have no thermostats.
+Go to **Settings → Devices & services → Add integration → Magnolia Thermostat** and select **Submit**. This adds the **Thermostats panel** entry, which puts the **Thermostats** page in the sidebar. The page stays there even when you have no thermostats.
 
 Then add one thermostat per room: on the **Thermostats** page, or on the integration's page with **Add entry**. If you already had thermostats before the panel entry existed, it is added for you the next time Home Assistant starts.
+
+The gear button at the top of the **Thermostats** page opens **Settings**. There you can pick a default **master heat switch**. Every new thermostat starts with it, on the Thermostats page and in **Add entry**, and you can still choose another one for a thermostat. Changing the default does not change existing thermostats.
+
+**Settings** also holds the heating schedule, one plan for all thermostats:
+
+- **Temperatures**: Active (22 °C), Sleep (19 °C), Away (15 °C) and Off, each with its own color. Change their temperatures and colors, or add your own.
+- **Week schedule**: a 24-hour bar per weekday. Drag a handle to move a switch time (15-minute steps), click a period to change its temperature, double-click it to split it. Each day's **Profile** menu applies a saved day profile or saves the day as one; **Copy to** copies the day to other days.
+- **Overrides**: pick dates in the calendar (click for one day, Shift-click for a range, Ctrl-click for separate days) and choose the profile they follow instead of the week, for holidays or trips.
+
+Every thermostat follows the schedule: at each switch time it takes that period's temperature, and an **Off** period turns it off. A thermostat with **Custom schedule** turned on (on its page, under **Schedule**) follows its own schedule instead, edited the same way.
+
+While a thermostat follows its schedule, its target temperature and mode cannot be changed by hand. Turn on its **Override** switch (on its page, on the dashboard card, or the `switch.<name>_override` entity) to control it by hand; the schedule is ignored until you turn Override off again, and then it applies at once.
 
 Each thermostat has these fields:
 

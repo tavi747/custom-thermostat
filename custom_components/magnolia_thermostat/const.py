@@ -14,6 +14,16 @@ ENTRY_TYPE_HUB: Final = "hub"
 HUB_UNIQUE_ID: Final = f"{DOMAIN}_hub"
 HUB_TITLE: Final = "Thermostats panel"
 
+# Hub settings: defaults used when a new thermostat is created.
+CONF_DEFAULT_MASTER: Final = "default_master_entity"
+# The global schedule (see schedule.py), edited in the panel's Settings screen.
+# A thermostat's options use the same key for its own schedule, which it follows
+# instead of the global one while CONF_CUSTOM_SCHEDULE is on.
+CONF_SCHEDULE: Final = "schedule"
+CONF_CUSTOM_SCHEDULE: Final = "custom_schedule"
+# Thermostat options kept apart from the input entities and parameters.
+SCHEDULE_KEYS: Final = (CONF_CUSTOM_SCHEDULE, CONF_SCHEDULE)
+
 CONF_AREA: Final = "area"
 CONF_MASTER: Final = "master_entity"
 CONF_THERMOSTAT_REQUEST: Final = "thermostat_request_entity"
@@ -66,6 +76,14 @@ TEMP_STEP: Final = 0.1
 CONTROL_INTERVAL: Final = timedelta(minutes=1)
 
 ATTR_HEAT_DEMAND: Final = "heat_demand"
+# Schedule state on the climate entity. While Override is off the schedule sets
+# the target and mode, and manual changes are refused.
+ATTR_OVERRIDE: Final = "override"
+ATTR_OVERRIDE_ENTITY: Final = "override_entity"
+ATTR_SCHEDULE_SOURCE: Final = "schedule_source"  # "global" or "custom"
+ATTR_SCHEDULE_MODE: Final = "schedule_mode"  # name of the temperature in effect
+ATTR_SCHEDULE_COLOR: Final = "schedule_color"
+ATTR_NEXT_SWITCH: Final = "next_switch"  # ISO time of the next change, or None
 ATTR_SOURCE_ENTITY: Final = "source_entity"
 
 # Sidebar panel
@@ -77,6 +95,9 @@ STATIC_BASE_URL: Final = "/magnolia_thermostat_static"
 
 # Dashboard card
 CARD_ELEMENT: Final = "magnolia-thermostat-card"
+
+
+SIGNAL_SCHEDULE: Final = f"{DOMAIN}_schedule"  # the global schedule changed
 
 
 def signal_settings(entry_id: str) -> str:
